@@ -28,12 +28,8 @@ function Editor({
     [enabled, setEnabled] = useState(true),
     [old, setOld] = useState<Channel>(),
     [busy, setBusy] = useState(false),
-    [error, setError] = useState(''),
-    [username, setUsername] = useState('');
+    [error, setError] = useState('');
   useEffect(() => {
-    void api<{ username: string }>('/user/self')
-      .then((r) => setUsername(r.data.username))
-      .catch(() => {});
     if (editing)
       api<Channel>(`/channel?name=${encodeURIComponent(editing)}`)
         .then((r) => {
@@ -124,13 +120,11 @@ function Editor({
             ? 'Resend API Key'
             : type === 'one_bot'
               ? 'OneBot Access Token（选填）'
-              : type === 'client'
-                ? '客户端连接密钥'
-                : type === 'telegram'
-                  ? 'Bot Token'
-                  : type === 'bark'
-                    ? 'Device Key'
-                    : '签名密钥（选填）';
+              : type === 'telegram'
+                ? 'Bot Token'
+                : type === 'bark'
+                  ? 'Device Key'
+                  : '签名密钥（选填）';
   return (
     <Modal title={editing ? '编辑渠道' : '添加推送渠道'} onClose={onClose}>
       <form onSubmit={save}>
@@ -164,9 +158,7 @@ function Editor({
             </select>
           </label>
         </div>
-        {!['none', 'group', 'telegram', 'test', 'email', 'tencent_alarm', 'client'].includes(
-          type,
-        ) && (
+        {!['none', 'group', 'telegram', 'test', 'email', 'tencent_alarm'].includes(type) && (
           <label>
             {urlLabel}
             <input
@@ -198,23 +190,15 @@ function Editor({
           'corp_app',
           'one_bot',
           'tencent_alarm',
-          'client',
         ].includes(type) && (
           <label>
             {secretLabel}
             <input
               type="password"
               autoComplete="new-password"
-              minLength={type === 'client' ? 32 : undefined}
               value={secret}
               onChange={(e) => setSecret(e.target.value)}
-              placeholder={
-                old?.has_secret
-                  ? '已配置，留空保留'
-                  : type === 'client'
-                    ? '至少 32 字符，与推送 Token 独立'
-                    : '输入渠道凭据'
-              }
+              placeholder={old?.has_secret ? '已配置，留空保留' : '输入渠道凭据'}
             />
           </label>
         )}
@@ -409,19 +393,6 @@ function Editor({
               权限；可用性和费用以腾讯云账号为准。
             </div>
           </>
-        )}
-        {type === 'client' && (
-          <div className="notice">
-            <p>客户端连接地址：</p>
-            <pre
-              style={{ whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' }}
-            >{`${location.protocol === 'https:' ? 'wss:' : 'ws:'}//${location.host}/api/register_client/${encodeURIComponent(username)}?channel=${encodeURIComponent(name || 'client')}`}</pre>
-            <p>
-              使用 Authorization: Bearer 连接密钥；兼容旧客户端的 secret
-              查询参数。每个渠道一个在线客户端，新连接会替换旧连接。连接最长 8 小时，支持
-              ping/pong；编辑渠道或修改账号权限后需重连。
-            </p>
-          </div>
         )}
         {['group', 'custom'].includes(type) && (
           <label>

@@ -174,25 +174,6 @@ const help: Record<string, ReactNode> = {
       <p>使用 API 3.0 的 SendCustomAlarmMsg。接口权限、通知配额和费用以你的腾讯云账号为准。</p>
     </>
   ),
-  client: (
-    <>
-      <p>
-        让自己的程序通过 WebSocket 接收消息。连接地址见下方，用{' '}
-        <code>Authorization: Bearer 连接密钥</code> 鉴权，也兼容 <code>?secret=</code>{' '}
-        查询参数（会出现在日志中，不推荐）。连接密钥只用于接收，和推送 Token 不同。
-      </p>
-      <p>
-        收到的 JSON 含
-        title、description、content、url、to、render_mode、channel、timestamp、uuid、delivery_id。每个渠道同时只保留一个连接；支持
-        ping/pong，连接最长 8 小时，断开后需重连。
-      </p>
-      <p>
-        客户端不在线时同步发送记为失败，异步发送最多尝试 4
-        次；没有已读回执，离线期间的消息不会自动补发。仓库中的 <code>scripts/client.mjs</code>{' '}
-        是一个示例客户端。
-      </p>
-    </>
-  ),
 };
 
 export function ChannelHelp({ type }: { type: string }) {

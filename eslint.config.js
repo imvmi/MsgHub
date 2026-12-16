@@ -18,7 +18,7 @@ export default tseslint.config(
   js.configs.recommended,
   ...tseslint.configs.recommended,
   {
-    files: ['scripts/**', 'examples/**'],
+    files: ['scripts/**'],
     languageOptions: { globals: globals.node },
   },
   {

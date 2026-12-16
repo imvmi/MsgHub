@@ -47,35 +47,6 @@ publicRoutes.get('/api/status', (c) =>
   }),
 );
 
-publicRoutes.get('/api/register_client/:username', async (c) => {
-  configured(c.env);
-  await rateLimit(c.env, `client-connect:${c.req.header('CF-Connecting-IP') || 'local'}`, 30, 60);
-  const user = await userByName(c.env, c.req.param('username'));
-  if (!user || !user.enabled) throw new ApiError('用户不存在或已禁用', 404);
-  c.env = { ...c.env, ACTOR: asActor(c.env, user) };
-  const channel = await getChannel(c.env, c.req.query('channel') || 'client');
-  if (channel.type !== 'client' || !channel.enabled) throw new ApiError('客户端渠道不可用', 403);
-  const secret = bearer(c.req.raw) || c.req.query('secret') || '';
-  if (!secret || !(await equalToken(secret, channel.config.secret || '')))
-    throw new ApiError('客户端连接密钥不正确', 401);
-  if (c.req.header('Upgrade')?.toLowerCase() !== 'websocket')
-    throw new ApiError('请使用 WebSocket 连接', 400);
-  return c.env.CLIENTS.getByName(JSON.stringify([user.id, channel.name])).fetch(
-    new Request('https://client.internal/', {
-      headers: {
-        Upgrade: 'websocket',
-        'X-Client-Identity': JSON.stringify({
-          owner: user.id,
-          channel: channel.name,
-          fingerprint: channel.fingerprint,
-          version: user.auth_version,
-          expires: Date.now() + 8 * 3600000,
-        }),
-      },
-    }),
-  );
-});
-
 publicRoutes.post('/api/session', async (c) => {
   configured(c.env);
   sameOrigin(c.req.raw);

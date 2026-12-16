@@ -26,7 +26,6 @@ const config = {
     account_id: 'policy-test',
     other: 'ap-guangzhou',
   },
-  client: { secret: 'client-secret-000000000000000000000000' },
 };
 function channel(type: keyof typeof config): Channel {
   return {
@@ -72,7 +71,6 @@ describe('remaining upstream channel adapters', () => {
       ).toBe(200);
     }
     for (const [type, bad] of [
-      ['client', { secret: 'short' }],
       ['email', { ...config.email, from: 'bad\r\nBcc:evil' }],
       ['lark_app', { ...config.lark_app, account_id: 'wrong' }],
       ['corp_app', { ...config.corp_app, app_id: 'wwCorp' }],

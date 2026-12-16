@@ -3,18 +3,18 @@
 [![Deploy to Cloudflare](https://deploy.workers.cloudflare.com/button)](https://deploy.workers.cloudflare.com/?url=https://github.com/imvmi/MsgHub)
 
 星驿（英文名 MsgHub）是运行在 Cloudflare Workers 上的多用户消息推送服务，兼容 [message-pusher](https://github.com/songquanpeng/message-pusher) 的推送 API 和渠道类型。
-技术栈：TypeScript、Hono、React、Workers Static Assets、D1、Queues、Durable Objects。
+技术栈：TypeScript、Hono、React、Workers Static Assets、D1、Queues。
 
 ## 功能
 
-- 支持 `none`、`bark`、`discord`、`corp`、`telegram`、`ding`、`lark`、`custom`、`group`、`test`（微信测试号）、`email`、`lark_app`、`corp_app`、`one_bot`、`tencent_alarm` 和 `client`，覆盖原项目全部 16 类渠道。添加渠道时点击渠道类型旁的「?」可查看该渠道的配置说明。
+- 支持 `none`、`bark`、`discord`、`corp`、`telegram`、`ding`、`lark`、`custom`、`group`、`test`（微信测试号）、`email`、`lark_app`、`corp_app`、`one_bot` 和 `tencent_alarm`，共 15 类渠道。添加渠道时点击渠道类型旁的「?」可查看该渠道的配置说明。
 - 网页工作台：多用户与角色、渠道管理、消息搜索/筛选、失败项重发、Markdown 详情、限时分享、保留周期。
 - 入站 Webhook：字段提取、可视化条件规则、列表循环模板，支持 POST JSON 和 GET 查询参数。
 - 同步/异步发送、Queue 重试与 Cron 补偿、请求幂等、基础限流；超级管理员使用密码 + TOTP 两步登录。
 
 ## 部署
 
-需要一个 Cloudflare 账号（免费计划即可）。部署时会自动创建 D1 数据库 `msghub`、队列 `msghub-delivery` 和存放 WebSocket 连接的 Durable Object；数据库表在 Worker 第一次处理请求时自动建好，无需手动执行 SQL。
+需要一个 Cloudflare 账号（免费计划即可）。部署时会自动创建 D1 数据库 `msghub`和队列 `msghub-delivery`；数据库表在 Worker 第一次处理请求时自动建好，无需手动执行 SQL。
 
 ### 配置项
 
@@ -86,7 +86,6 @@ migrations/        D1 数据库迁移 SQL
 tests/worker/      Workers 运行时测试（Vitest）
 tests/e2e/         浏览器端到端测试（Playwright）
 scripts/           本地初始化、迁移打包、部署前检查、本地冒烟测试
-examples/          WebSocket 客户端示例
 ```
 
 ## 本地开发

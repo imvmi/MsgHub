@@ -55,18 +55,4 @@
   // No workers.dev or preview URLs: bind a custom domain under Worker -> Settings -> Domains & Routes.
   "workers_dev": false,
   "preview_urls": false,
-  "durable_objects": {
-    "bindings": [
-      {
-        "name": "CLIENTS",
-        "class_name": "ClientHub",
-      },
-    ],
-  },
-  "migrations": [
-    {
-      "tag": "v1-client-hub",
-      "new_sqlite_classes": ["ClientHub"],
-    },
-  ],
 }

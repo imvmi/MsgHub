@@ -435,7 +435,7 @@ test('administrator creates a user with a private workspace, resets password and
   await page.getByRole('button', { name: '退出登录' }).click();
 });
 
-test('all six remaining channel editors preserve credentials without sending notifications', async ({
+test('all remaining channel editors preserve credentials without sending notifications', async ({
   page,
 }) => {
   await page.goto('/');
@@ -479,7 +479,6 @@ test('all six remaining channel editors preserve credentials without sending not
         腾讯云地域: 'ap-guangzhou',
       },
     },
-    { type: 'client', fields: { 客户端连接密钥: 'browser-client-secret-00000000000000000000' } },
   ];
   for (const fixture of cases) {
     const name = `editor-${fixture.type}-${Date.now()}`;
@@ -488,7 +487,7 @@ test('all six remaining channel editors preserve credentials without sending not
     await page.getByLabel('渠道类型').selectOption(fixture.type);
     for (const [label, value] of Object.entries(fixture.fields))
       await page.getByLabel(label, { exact: true }).fill(value!);
-    if (fixture.type === 'corp_app' || fixture.type === 'client')
+    if (fixture.type === 'corp_app')
       await page.screenshot({ path: `test-results/editor-${fixture.type}.png`, fullPage: true });
     await page.getByRole('button', { name: '保存渠道' }).click();
     const card = page

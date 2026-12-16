@@ -11,7 +11,6 @@ import { settingsRoutes } from './routes/settings';
 import { userRoutes } from './routes/users';
 import { webhookRoutes } from './routes/webhooks';
 import type { AppEnv, QueueJob } from './types';
-export { ClientHub } from './client-hub';
 
 const app = new Hono<{ Bindings: AppEnv }>();
 

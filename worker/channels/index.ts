@@ -10,7 +10,6 @@ import {
 } from '../types';
 import type { ChannelPlugin, WebhookPlugin } from './plugin';
 import { bark } from './plugins/bark';
-import { client } from './plugins/client';
 import { corp } from './plugins/corp';
 import { corpApp } from './plugins/corp-app';
 import { custom } from './plugins/custom';
@@ -43,7 +42,6 @@ const plugins: Record<ChannelType, ChannelPlugin> = {
   corp_app: corpApp,
   one_bot: oneBot,
   tencent_alarm: tencentAlarm,
-  client,
 };
 
 export function validateConfig(type: string, value: unknown): ChannelConfig {

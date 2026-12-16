@@ -17,7 +17,6 @@ export const channelTypes = [
   'corp_app',
   'one_bot',
   'tencent_alarm',
-  'client',
 ] as const;
 export type ChannelType = (typeof channelTypes)[number];
 
@@ -37,7 +36,6 @@ export const channelLabels: Record<ChannelType, string> = {
   corp_app: '企业微信应用',
   one_bot: 'OneBot / QQ',
   tencent_alarm: '腾讯云告警',
-  client: 'WebSocket 客户端',
 };
 
 export const conditionOperators = [
