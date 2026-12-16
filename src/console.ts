@@ -1,6 +1,6 @@
 import {defaultChannel,ownerId,ownMessage,ownWebhook} from './identity';
 import {Hono} from 'hono';
-import {channelName,getChannel,publicChannel} from './channels/config';
+import {channelName,getChannel} from './channels/config';
 import {enqueueDeliveries,nowSeconds} from './delivery';
 import {ApiError} from './errors';
 import {field,parseInput,pushInput,record} from './input';
@@ -26,7 +26,7 @@ consoleRoutes.get('/overview',async c=>{
 });
 consoleRoutes.post('/send',async c=>{
   const input=pushInput(await parseInput(c.req.raw));
-  const channel=await getChannel(c.env,input.channel || (ownerId(c.env)==='owner'?defaultChannel(c.env):'none'));
+  const channel=await getChannel(c.env,input.channel || await defaultChannel(c.env));
   return c.json(await submit(c.env,channel,input.payload,input.async,idempotencyKey(c.req.raw,`console:${channel.name}`)));
 });
 consoleRoutes.post('/webhook-preview',async c=>{
@@ -37,16 +37,13 @@ consoleRoutes.post('/webhook-preview',async c=>{
   const rules=validateRules(body.extract_rule,body.construct_rule,body.condition_rule);
   return c.json({success:true,data:pushInput(constructMessage(rules,input)).payload});
 });
-consoleRoutes.get('/channel/:name',async c=>{
-  const channel=await getChannel(c.env,c.req.param('name'));
-  return c.json({success:true,data:publicChannel(channel)});
-});
-consoleRoutes.on('DELETE', ['/channel/:name','/channel'],async c=>{
-  const name=channelName(c.req.param('name') ?? c.req.query('name') ?? '');
+consoleRoutes.delete('/channel',async c=>{
+  const name=channelName(c.req.query('name') ?? '');
   if(name==='none') throw new ApiError('内置 none 渠道不可删除');
   const groups=await c.env.DB.prepare("SELECT name FROM channels WHERE type='group' AND name<>? AND owner_id=?").bind(name,ownerId(c.env)).all<{name:string}>();
   for(const row of groups.results) if((await getChannel(c.env,row.name)).config.members?.some(m=>m.channel===name)) throw new ApiError('渠道仍被群组引用，请先修改群组',409);
   if(await c.env.DB.prepare('SELECT id FROM webhooks WHERE channel=? AND owner_id=? LIMIT 1').bind(name,ownerId(c.env)).first()) throw new ApiError('渠道仍被 Webhook 引用，请先删除或修改 Webhook',409);
+  if(await defaultChannel(c.env)===name) throw new ApiError('渠道是默认推送渠道，请先在设置中更换',409);
   const result=await c.env.DB.prepare(`DELETE FROM channels WHERE name=? AND owner_id=? AND NOT EXISTS
     (SELECT 1 FROM deliveries d JOIN messages m ON m.id=d.message_id WHERE d.channel_name=? AND m.owner_id=? AND d.status IN('pending','processing'))`).bind(name,ownerId(c.env),name,ownerId(c.env)).run();
   if(!result.meta.changes) {
@@ -181,12 +178,21 @@ consoleRoutes.delete('/webhook/:id',async c=>{
   return c.json({success:true});
 });
 consoleRoutes.get('/settings',async c=>{
-  const row=await c.env.DB.prepare("SELECT retention_days AS value FROM user_settings WHERE user_id=?").bind(ownerId(c.env)).first<{value:string}>();
-  return c.json({success:true,data:{retention_days:Number(row?.value ?? '0')}});
+  const row=await c.env.DB.prepare('SELECT retention_days,default_channel FROM user_settings WHERE user_id=?').bind(ownerId(c.env)).first<{retention_days:number;default_channel:string}>();
+  return c.json({success:true,data:{retention_days:row?.retention_days ?? 0,default_channel:row?.default_channel || 'none'}});
 });
+// Accepts retention_days and/or default_channel; omitted fields keep their current value.
 consoleRoutes.put('/settings',async c=>{
   const body=await parseInput(c.req.raw),days=body.retention_days;
-  if(typeof days!=='number'||!Number.isInteger(days)||days<0||days>3650) throw new ApiError('保留天数需为 0–3650 的整数，0 表示永久保留');
-  await c.env.DB.prepare("INSERT INTO user_settings(user_id,retention_days) VALUES(?,?) ON CONFLICT(user_id) DO UPDATE SET retention_days=excluded.retention_days").bind(ownerId(c.env),days).run();
+  if(days===undefined&&body.default_channel===undefined) throw new ApiError('没有需要保存的设置');
+  if(days!==undefined&&(typeof days!=='number'||!Number.isInteger(days)||days<0||days>3650)) throw new ApiError('保留天数需为 0–3650 的整数，0 表示永久保留');
+  let channel:string|null=null;
+  if(body.default_channel!==undefined) {
+    channel=channelName(field(body,'default_channel',256));
+    if(channel!=='none'&&!await c.env.DB.prepare('SELECT 1 FROM channels WHERE name=? AND owner_id=?').bind(channel,ownerId(c.env)).first()) throw new ApiError('默认渠道不存在',404);
+  }
+  await c.env.DB.prepare(`INSERT INTO user_settings(user_id,retention_days,default_channel) VALUES(?,COALESCE(?,0),COALESCE(?,'none'))
+    ON CONFLICT(user_id) DO UPDATE SET retention_days=COALESCE(?,retention_days),default_channel=COALESCE(?,default_channel)`)
+    .bind(ownerId(c.env),days??null,channel,days??null,channel).run();
   return c.json({success:true});
 });

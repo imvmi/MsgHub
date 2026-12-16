@@ -2,18 +2,17 @@ import {env} from 'cloudflare:workers';
 import {SELF,createExecutionContext} from 'cloudflare:test';
 import {describe,it,expect,vi} from 'vitest';
 import worker from '../src';
-import {createMessage,nowSeconds,runDelivery} from '../src/delivery';
+import {createMessage,runDelivery} from '../src/delivery';
 import {getChannel} from '../src/channels/config';
 import {maintenance} from '../src/maintenance';
 import {constructMessage,validateRules} from '../src/webhook';
-import {hashToken} from '../src/security';
 import {totpCode} from '../src/totp';
 import {request,push,saveChannel} from './helpers';
 import type {PushPayload} from '../src/types';
 
 const origin='https://push.example.com';
 const payload:PushPayload={title:'test',description:'hello',content:'',to:'',url:'',render_mode:'markdown'};
-async function login(){const first=await SELF.fetch(origin+'/api/session',{method:'POST',headers:{Origin:origin,'Content-Type':'application/json'},body:JSON.stringify({token:env.ADMIN_PASSWORD})});expect(first.status).toBe(200);expect(first.headers.get('Set-Cookie')).toBeNull();const {data}=await first.json<{data:{totp_required:boolean;challenge:string}}>();expect(data.totp_required).toBe(true);const response=await SELF.fetch(origin+'/api/session',{method:'POST',headers:{Origin:origin,'Content-Type':'application/json'},body:JSON.stringify({challenge:data.challenge,totp:await totpCode(env.ADMIN_TOTP_SECRET)})});expect(response.status).toBe(200);return response.headers.get('Set-Cookie')!;}
+async function login(){const first=await SELF.fetch(origin+'/api/session',{method:'POST',headers:{Origin:origin,'Content-Type':'application/json'},body:JSON.stringify({username:env.ADMIN_USERNAME,password:env.ADMIN_PASSWORD})});expect(first.status).toBe(200);expect(first.headers.get('Set-Cookie')).toBeNull();const {data}=await first.json<{data:{totp_required:boolean;challenge:string}}>();expect(data.totp_required).toBe(true);const response=await SELF.fetch(origin+'/api/session',{method:'POST',headers:{Origin:origin,'Content-Type':'application/json'},body:JSON.stringify({challenge:data.challenge,totp:await totpCode(env.ADMIN_TOTP_SECRET)})});expect(response.status).toBe(200);return response.headers.get('Set-Cookie')!;}
 
 describe('browser sessions',()=>{
   it('requires a one-time TOTP challenge for the owner and rejects replay',async()=>{
@@ -27,7 +26,7 @@ describe('browser sessions',()=>{
     expect((await attempt(await totpCode(env.ADMIN_TOTP_SECRET))).status).toBe(401);
   });
   it('fails closed when the owner TOTP secret is absent or malformed',async()=>{
-    const request=(secret:string)=>worker.fetch(new Request(origin+'/api/session',{method:'POST',headers:{Origin:origin,'Content-Type':'application/json'},body:JSON.stringify({token:env.ADMIN_PASSWORD})}),{...env,ADMIN_TOTP_SECRET:secret},createExecutionContext());
+    const request=(secret:string)=>worker.fetch(new Request(origin+'/api/session',{method:'POST',headers:{Origin:origin,'Content-Type':'application/json'},body:JSON.stringify({username:env.ADMIN_USERNAME,password:env.ADMIN_PASSWORD})}),{...env,ADMIN_TOTP_SECRET:secret},createExecutionContext());
     for(const secret of ['','invalid!']) expect((await request(secret)).status).toBe(503);
   });
   it('creates hashed HttpOnly sessions, authorizes the browser, and revokes on logout',async()=>{
@@ -46,7 +45,7 @@ describe('browser sessions',()=>{
       const response=await SELF.fetch(origin+'/api/settings',{method:'PUT',headers:{...headers,'Content-Type':'application/json'},body:'{"retention_days":1}'});
       expect(response.status).toBe(403);
     }
-    const response=await SELF.fetch(origin+'/api/session',{method:'POST',headers:{Origin:'https://evil.example','Content-Type':'application/json'},body:JSON.stringify({token:env.ADMIN_PASSWORD})});
+    const response=await SELF.fetch(origin+'/api/session',{method:'POST',headers:{Origin:'https://evil.example','Content-Type':'application/json'},body:JSON.stringify({username:env.ADMIN_USERNAME,password:env.ADMIN_PASSWORD})});
     expect(response.status).toBe(403);
     expect((await request('/api/settings',{retention_days:1},env.ADMIN_PASSWORD,'PUT')).status).toBe(200);
   });
@@ -68,10 +67,10 @@ describe('browser sessions',()=>{
 describe('management operations',()=>{
   it('keeps secret fields while editing safe fields and never returns stored credentials',async()=>{
     await saveChannel('phone','bark',{url:'https://api.day.app',secret:'device-private'});
-    const read=await request('/api/channel/phone');const text=await read.text();expect(text).not.toContain('device-private');expect(text).not.toContain('api.day.app');
-    const result=await request('/api/channel/phone',{type:'bark',preserve_secrets:true,config:{url:'',secret:''},enabled:false},env.ADMIN_PASSWORD,'PUT');
+    const read=await request('/api/channel?name=phone');const text=await read.text();expect(text).not.toContain('device-private');expect(text).not.toContain('api.day.app');
+    const result=await request('/api/channel?name=phone',{type:'bark',preserve_secrets:true,config:{url:'',secret:''},enabled:false},env.ADMIN_PASSWORD,'PUT');
     expect(result.status).toBe(200);expect(await getChannel(env,'phone')).toMatchObject({enabled:false,config:{secret:'device-private',url:'https://api.day.app'}});
-    expect((await request('/api/channel/phone',{type:'telegram',preserve_secrets:true,config:{}},env.ADMIN_PASSWORD,'PUT')).status).toBe(400);
+    expect((await request('/api/channel?name=phone',{type:'telegram',preserve_secrets:true,config:{}},env.ADMIN_PASSWORD,'PUT')).status).toBe(400);
   });
   it('searches literal wildcards and filters statuses',async()=>{
     await push({title:'50% finished',description:'status'});await push({title:'50 percent',description:'other'});
@@ -95,13 +94,13 @@ describe('management operations',()=>{
   });
   it('deletes only completed messages and protects referenced channels',async()=>{
     await saveChannel('saved','none');await saveChannel('team','group',{members:[{channel:'saved'}]});
-    expect((await request('/api/channel/saved',undefined,env.ADMIN_PASSWORD,'DELETE')).status).toBe(409);
-    expect((await request('/api/channel/team',undefined,env.ADMIN_PASSWORD,'DELETE')).status).toBe(200);
+    expect((await request('/api/channel?name=saved',undefined,env.ADMIN_PASSWORD,'DELETE')).status).toBe(409);
+    expect((await request('/api/channel?name=team',undefined,env.ADMIN_PASSWORD,'DELETE')).status).toBe(200);
     const pending=await createMessage(env,payload,'saved',true,[{channel:'saved',to:''}]);
     expect((await request(`/api/message/${pending.id}`,undefined,env.ADMIN_PASSWORD,'DELETE')).status).toBe(409);
-    expect((await request('/api/channel/saved',undefined,env.ADMIN_PASSWORD,'DELETE')).status).toBe(409);
+    expect((await request('/api/channel?name=saved',undefined,env.ADMIN_PASSWORD,'DELETE')).status).toBe(409);
     await runDelivery(env,pending.deliveryIds[0]!);
-    expect((await request('/api/channel/saved',undefined,env.ADMIN_PASSWORD,'DELETE')).status).toBe(200);
+    expect((await request('/api/channel?name=saved',undefined,env.ADMIN_PASSWORD,'DELETE')).status).toBe(200);
     expect((await request(`/api/message/${pending.id}`,undefined,env.ADMIN_PASSWORD,'DELETE')).status).toBe(200);
     expect(await env.DB.prepare('SELECT id FROM deliveries WHERE message_id=?').bind(pending.id).first()).toBeNull();
   });
@@ -222,7 +221,7 @@ describe('unrestricted channel characters and administrator token length',()=>{
   it.each(['x','a'.repeat(1024)])('accepts nonempty admin tokens without a dedicated length limit (%#. token)',async token=>{
     const bindings={...env,ADMIN_PASSWORD:token};
     const call=(path:string,options:RequestInit={})=>worker.fetch(new Request(origin+path,options),bindings,createExecutionContext());
-    const first=await call('/api/session',{method:'POST',headers:{Origin:origin,'Content-Type':'application/json'},body:JSON.stringify({token})});
+    const first=await call('/api/session',{method:'POST',headers:{Origin:origin,'Content-Type':'application/json'},body:JSON.stringify({username:env.ADMIN_USERNAME,password:token})});
     expect(first.status).toBe(200);const challenge=(await first.json<{data:{challenge:string}}>()).data.challenge;
     const response=await call('/api/session',{method:'POST',headers:{Origin:origin,'Content-Type':'application/json'},body:JSON.stringify({challenge,totp:await totpCode(bindings.ADMIN_TOTP_SECRET)})});expect(response.status).toBe(200);
     const cookie=response.headers.get('Set-Cookie')!.split(';')[0]!;
@@ -241,7 +240,7 @@ describe('unrestricted channel characters and administrator token length',()=>{
       expect((await push({channel:name,description:'特殊名称测试'})).status).toBe(2);
       await saveChannel('test-group','group',{members:[{channel:name}]});
       expect((await push({channel:'test-group',description:'群组测试'})).status).toBe(2);
-      await request('/api/channel/test-group',undefined,env.ADMIN_PASSWORD,'DELETE');
+      await request('/api/channel?name=test-group',undefined,env.ADMIN_PASSWORD,'DELETE');
       const hook=await request('/api/webhook',{name:'映射测试',channel:name,extract_rule:{},construct_rule:{content:'测试'}});
       expect(hook.status).toBe(200);
       const result=await hook.json<{data:{id:string}}>();

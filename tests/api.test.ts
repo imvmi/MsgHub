@@ -82,19 +82,19 @@ describe('channel configuration', () => {
 
   it('rejects local/insecure endpoint URLs and unsupported types', async () => {
     for (const url of ['http://example.com', 'https://127.0.0.1', 'https://[::1]', 'https://localhost', 'https://x.internal', 'https://name:pass@example.com', 'https://example.com:8443']) {
-      expect((await request('/api/channel/custom', {type: 'custom', config: {url, template: {text: '$content'}}}, env.ADMIN_PASSWORD, 'PUT')).status).toBe(400);
+      expect((await request('/api/channel?name=custom', {type: 'custom', config: {url, template: {text: '$content'}}}, env.ADMIN_PASSWORD, 'PUT')).status).toBe(400);
     }
-    expect((await request('/api/channel/email', {type: 'email', config: {}}, env.ADMIN_PASSWORD, 'PUT')).status).toBe(400);
-    expect((await request('/api/channel/none', {type: 'none', config: {}}, env.ADMIN_PASSWORD, 'PUT')).status).toBe(400);
+    expect((await request('/api/channel?name=email', {type: 'email', config: {}}, env.ADMIN_PASSWORD, 'PUT')).status).toBe(400);
+    expect((await request('/api/channel?name=none', {type: 'none', config: {}}, env.ADMIN_PASSWORD, 'PUT')).status).toBe(400);
   });
 
   it('rejects disabled channels, missing members, nested groups, and mismatched group targets', async () => {
     await saveChannel('saved', 'none');
     await saveChannel('team', 'group', {members: [{channel: 'saved'}]});
-    expect((await request('/api/channel/nested', {type: 'group', config: {members: [{channel: 'team'}]}}, env.ADMIN_PASSWORD, 'PUT')).status).toBe(400);
-    expect((await request('/api/channel/missing', {type: 'group', config: {members: [{channel: 'unknown'}]}}, env.ADMIN_PASSWORD, 'PUT')).status).toBe(404);
+    expect((await request('/api/channel?name=nested', {type: 'group', config: {members: [{channel: 'team'}]}}, env.ADMIN_PASSWORD, 'PUT')).status).toBe(400);
+    expect((await request('/api/channel?name=missing', {type: 'group', config: {members: [{channel: 'unknown'}]}}, env.ADMIN_PASSWORD, 'PUT')).status).toBe(404);
     expect((await request('/push/admin', {channel: 'team', description: 'x', to: 'one|two'}, 'test-push-token-00000000000000000000000000000')).status).toBe(400);
-    await request('/api/channel/saved', {enabled: false}, env.ADMIN_PASSWORD, 'PATCH');
+    await request('/api/channel?name=saved', {enabled: false}, env.ADMIN_PASSWORD, 'PATCH');
     expect((await request('/push/admin', {channel: 'saved', description: 'x'}, 'test-push-token-00000000000000000000000000000')).status).toBe(400);
   });
 });

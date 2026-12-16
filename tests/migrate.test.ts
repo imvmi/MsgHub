@@ -14,10 +14,11 @@ describe('automatic schema migrations',()=>{
     await ensureSchema(env.DB);
     expect(await applied()).toEqual(migrations.map(m=>m.name));
   });
-  it('applies a pending migration and records it',async()=>{
-    await env.DB.batch([env.DB.prepare("DELETE FROM d1_migrations WHERE name='0008_login_challenges.sql'"),env.DB.prepare('DROP TABLE login_challenges')]);
+  it('creates the schema on an empty database and records it',async()=>{
+    const tables=(await env.DB.prepare("SELECT name FROM sqlite_master WHERE type='table' AND name NOT LIKE 'sqlite_%' AND name NOT LIKE '_cf_%'").all<{name:string}>()).results.map(r=>r.name);
+    await env.DB.batch(['PRAGMA defer_foreign_keys=ON',...tables.map(name=>`DROP TABLE "${name}"`)].map(sql=>env.DB.prepare(sql)));
     await applyMigrations(env.DB);
     expect(await applied()).toEqual(migrations.map(m=>m.name));
-    expect(await env.DB.prepare("SELECT name FROM sqlite_master WHERE type='table' AND name='login_challenges'").first()).not.toBeNull();
+    expect(await env.DB.prepare("SELECT role FROM users WHERE id='owner'").first('role')).toBe('owner');
   });
 });

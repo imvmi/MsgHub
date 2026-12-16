@@ -12,7 +12,7 @@
 - 入站 Webhook：字段提取、可视化条件规则、列表循环模板，支持 POST JSON 和 GET 查询参数。
 - 同步/异步发送、Queue 重试与 Cron 补偿、请求幂等、基础限流；超级管理员使用密码 + TOTP 两步登录。
 
-各渠道通过 Workers 运行时和模拟上游响应测试。暂未实现：GitHub OAuth、Turnstile、旧数据导入和完整 GJSON 表达式。
+各渠道通过 Workers 运行时和模拟上游响应测试。暂未实现：GitHub OAuth、Turnstile 和完整 GJSON 表达式。
 
 ## 部署
 
@@ -25,7 +25,6 @@
 | `ADMIN_USERNAME` | 超级管理员用户名，1–32 位字母、数字、下划线或短横线；未设置或格式不对时超级管理员无法登录 | Worker 控制台，类型为“文本”的变量 |
 | `ADMIN_PASSWORD` | 超级管理员密码，建议使用 16 位以上的随机值 | Worker Secret |
 | `ADMIN_TOTP_SECRET` | 超级管理员两步验证密钥，至少 16 位的 Base32 字符（A–Z、2–7） | Worker Secret |
-| `DEFAULT_CHANNEL` | 可选。超级管理员推送时省略 `channel` 使用的渠道，默认 `none` | Worker 控制台，文本变量 |
 | 自定义域名 | `workers_dev` 和预览地址已关闭，需要绑定域名才能访问 | Worker → 设置 → 域和路由 |
 
 `ADMIN_USERNAME` 只在控制台设置：打开 Worker 的“设置 → 变量和机密”，添加类型为“文本”的 `ADMIN_USERNAME`。程序不提供默认值，`wrangler.jsonc` 里也没有 `vars`。`keep_vars` 已开启，重新部署（包括 Git 自动部署）不会删除控制台里的变量。如果以前把 `ADMIN_USERNAME` 设成了 Secret，先删掉再按文本变量添加。修改 `ADMIN_PASSWORD` 或 `ADMIN_TOTP_SECRET` 后，超级管理员旧的登录会话会失效。
@@ -95,7 +94,7 @@ npm run dev
 npm run check
 ```
 
-`check` 运行 TypeScript 检查、前端构建、Wrangler dry-run、Workers 运行时测试和旧数据迁移演练，不发布服务。测试阻止真实网络调用，使用单独的测试数据库和测试凭据。`package.json` 将测试池依赖的 Wrangler/Miniflare 对齐到锁定版本，升级时需同时运行全部检查。修改 `wrangler.jsonc` 后运行 `npm run types` 更新 `worker-configuration.d.ts`。
+`check` 运行 TypeScript 检查、前端构建、Wrangler dry-run 和 Workers 运行时测试，不发布服务。测试阻止真实网络调用，使用单独的测试数据库和测试凭据。`package.json` 将测试池依赖的 Wrangler/Miniflare 对齐到锁定版本，升级时需同时运行全部检查。修改 `wrangler.jsonc` 后运行 `npm run types` 更新 `worker-configuration.d.ts`。
 
 浏览器测试：
 
@@ -139,14 +138,14 @@ npm run test:e2e
 ## 配置渠道
 
 工作台支持渠道创建、编辑、启用/禁用、测试和删除。管理 API 支持 `Authorization: Bearer <ADMIN_PASSWORD>`，或浏览器的登录会话。
-`PUT /api/channel/:name` 完整替换通道配置；`token` 省略时保留旧渠道 Token，传 `null` 时清除。清除后按所属用户的推送鉴权设置决定是否需要 Token。
+`PUT /api/channel?name=<名称>` 完整替换通道配置；`token` 省略时保留原渠道 Token，传 `null` 时清除。清除后按所属用户的推送鉴权设置决定是否需要 Token。
 编辑同类型渠道时可传 `preserve_secrets:true`，空的 URL/secret 保留原值；界面默认采用此方式。要清除可选签名密钥，请用完整替换请求并省略 secret。
-响应不会回传密钥或 Webhook URL。渠道名称为 1–64 个 Unicode 字符，不限制字符类型，支持中文、空格、Emoji 和标点。管理请求推荐使用 `/api/channel?name=<URL 编码后的名称>`（GET/PUT/PATCH/DELETE），避免名称中的斜线、问号或 `..` 影响路由；原 `/api/channel/:name` 端点仍保留。
+响应不会回传密钥或 Webhook URL。渠道名称为 1–64 个 Unicode 字符，不限制字符类型，支持中文、空格、Emoji 和标点。名称需 URL 编码后放在 `name` 查询参数中。
 
 例如创建 Bark 渠道（把占位符替换为实际配置；用可信客户端设置请求头）：
 
 ```http
-PUT /api/channel/phone
+PUT /api/channel?name=phone
 Authorization: Bearer <ADMIN_PASSWORD>
 Content-Type: application/json
 
@@ -269,13 +268,13 @@ Content-Type: application/json
 
 - `/push/:username` 也支持 GET 查询参数及 POST `application/x-www-form-urlencoded`。GET **同样会触发发送**，例如 `curl --get 'https://msg.example.com/push/admin' --data-urlencode 'channel=none' --data-urlencode 'description=测试消息'`。查询参数会出现在 URL 和可能的访问日志中；建议优先使用 POST，不要把 Token 放进 URL。
 - 默认无需 Token；在设置页启用后，Token 优先取 Bearer 头，其次请求字段，再次 URL 查询参数。推荐请求头，避免 URL 日志记录 Token。
-- `channel` 是配置名称；超级管理员省略时使用控制台变量 `DEFAULT_CHANNEL`（未设置为 `none`）；其他用户默认 `none`（仅保存，不对外发送）。
+- `channel` 是配置名称；省略时使用“设置 → 默认推送渠道”中选择的渠道，未设置时为 `none`（仅保存，不对外发送）。
 - `description` 或 `content` 至少一项；有 content 的渠道优先使用 content。
 - 与原源码一致：`desp` 是 content 的后备值，`short` 是 description 的后备值，`openid` 是 to 的后备值。
 - `async` 支持布尔值或字符串 true/false；默认同步。异步 success 仅表示已接受并保存，不代表第三方送达。
 - `render_mode` 支持 markdown/raw/code。具体 Markdown 能力取决于第三方；管理详情和分享页支持经过清洗的 Markdown；禁用脚本和外部图片，不会自动生成公开消息 URL。
 - `to` 覆盖默认收件人；group 的 to 用 `|` 分隔，个数必须等于成员数。
-- 请求体最多 32KiB，content 最多 16KiB；Discord 2000 字符、Telegram 4096 字符。本版超长消息明确失败，不自动拆分。
+- 请求体最多 32KiB，content 最多 16KiB；Discord 2000 字符、Telegram 4096 字符。超长消息直接失败，不自动拆分。
 
 ## API 和状态
 
@@ -285,7 +284,7 @@ Content-Type: application/json
 |---|---|---|
 | GET /api/register_client/:username?channel=name | 客户端连接密钥 | WebSocket Upgrade；原 secret 查询参数兼容 |
 | GET /api/status | 公开 | 版本、实现通道、运行模式 |
-| POST /api/session | 管理 Token 或用户名/密码请求体、同源 | 管理员和普通用户直接登录；超级管理员先返回一次性 challenge，再提交 challenge + totp 获取 8 小时 HttpOnly Cookie |
+| POST /api/session | 用户名/密码请求体、同源 | 管理员和普通用户直接登录；超级管理员先返回一次性 challenge，再提交 challenge + totp 获取 8 小时 HttpOnly Cookie |
 | GET /api/session | 管理 | 当前登录状态 |
 | DELETE /api/session | 同源会话 | 注销，撤销服务端会话 |
 | GET/POST /push/:username | 默认无需；启用后使用个人或渠道 Token | 发送消息 |
@@ -293,10 +292,10 @@ Content-Type: application/json
 | GET /api/message/status/:uuid | 管理 / 已开启的个人推送 Token / 原渠道 Token | `data` 为数值状态 |
 | GET /api/overview | 管理 | 当前用户状态统计 |
 | GET /api/channel | 管理 | 渠道列表，不返回密钥 |
-| GET /api/channel/:name | 管理 | 编辑配置，密钥仅返回是否存在 |
-| PUT /api/channel/:name | 管理 | 创建/替换渠道 |
-| PATCH /api/channel/:name | 管理 | `{"enabled":false}` 禁用渠道 |
-| DELETE /api/channel/:name | 管理 | 删除；有未完成投递或引用时拒绝 |
+| GET /api/channel?name= | 管理 | 编辑配置，密钥仅返回是否存在 |
+| PUT /api/channel?name= | 管理 | 创建/替换渠道 |
+| PATCH /api/channel?name= | 管理 | `{"enabled":false}` 禁用渠道 |
+| DELETE /api/channel?name= | 管理 | 删除；有未完成投递或引用时拒绝 |
 | GET /api/message?p=0&q=keyword&status=2&channel=phone | 管理 | 搜索、筛选、分页；每页 20 条，返回 total |
 | GET /api/message/:uuid | 管理 | 正文和子投递状态、尝试次数、错误 |
 | POST /api/message/:uuid/retry | 管理 | 仅重发终态消息的失败项，成功项保持不变 |
@@ -308,7 +307,7 @@ Content-Type: application/json
 | PUT/PATCH/DELETE /api/webhook/:id | 管理 | 编辑/启停/删除 |
 | POST /api/webhook/:id/rotate | 管理 | 轮换 Webhook 令牌 |
 | GET/POST /webhook/:id | 默认凭 URL；可选独立 Bearer Token | 按规则提取外部请求并异步推送 |
-| GET/PUT /api/settings | 管理 | 消息保留天数 retention_days |
+| GET/PUT /api/settings | 管理 | 消息保留天数 `retention_days`、默认推送渠道 `default_channel`；PUT 省略的字段保持不变 |
 
 消息状态沿用原项目数值：1 同步待处理，2 全部成功，3 存在失败且所有子投递结束，4 异步待处理。
 子投递状态：pending / processing / sent / failed。

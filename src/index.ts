@@ -2,8 +2,8 @@ import { Hono } from 'hono';
 import { channelName, getChannel, publicChannel, resolveTargets, validateConfig } from './channels/config';
 import { consumeQueue, nowSeconds, recoverOutbox } from './delivery';
 import {configured,cookieToken,createSession,createLoginChallenge,completeLoginChallenge,rateLimit,authenticate,sameOrigin,sessionCookie} from './auth';
-import {activeUser,asActor,defaultChannel,ownerId,userByName,type UserRow} from './identity';
-import {hashPassword,verifyPassword} from './passwords';
+import {activeUser,asActor,defaultChannel,ownerId,userByName} from './identity';
+import {verifyPassword} from './passwords';
 import {userRoutes} from './users';
 import {consoleRoutes} from './console';
 import {idempotencyKey,submit} from './submit';
@@ -63,22 +63,11 @@ app.post('/api/session',async c=>{
     return c.json({success:true,data:result.actor});
   }
   await rateLimit(c.env,`login:${ip}`,10,600);
-  let user:UserRow|null;
-  if(input.token!==undefined) {
-    const token=field(input,'token',Infinity);
-    if(!await equalToken(token,c.env.ADMIN_PASSWORD)) throw new ApiError('管理密码不正确',401);
-    user=await activeUser(c.env,'owner');
-  } else {
-    user=await userByName(c.env,field(input,'username',128));
-    const password=field(input,'password',user?.id==='owner'?Infinity:1024);
-    const adminValid=user?.id==='owner' && await equalToken(password,c.env.ADMIN_PASSWORD);
-    const valid=adminValid || await verifyPassword(password,user?.password_hash??null);
-    if(!user||!user.enabled||!valid) throw new ApiError('用户名或密码不正确，或账号已禁用',401);
-    if(!adminValid&&user.password_hash?.startsWith('pbkdf2-sha256-hmac-v1$')) {
-      const upgraded=await hashPassword(password);
-      await c.env.DB.prepare('UPDATE users SET password_hash=? WHERE id=? AND password_hash=?').bind(upgraded,user.id,user.password_hash).run();
-    }
-  }
+  const user=await userByName(c.env,field(input,'username',128));
+  const password=field(input,'password',user?.id==='owner'?Infinity:1024);
+  const adminValid=user?.id==='owner' && await equalToken(password,c.env.ADMIN_PASSWORD);
+  const valid=adminValid || await verifyPassword(password,user?.password_hash??null);
+  if(!user||!user.enabled||!valid) throw new ApiError('用户名或密码不正确，或账号已禁用',401);
   const actor=asActor(c.env,user);
   if(actor.role==='owner') {
     const challenge=await createLoginChallenge(c.env,actor);
@@ -131,7 +120,7 @@ app.all('/push/:username', async c => {
   if(!user||!user.enabled) throw new ApiError('用户不存在或已禁用',404);
   c.env={...c.env,ACTOR:asActor(c.env,user)};
   const input = pushInput(await parseInput(c.req.raw));
-  const name = channelName(input.channel || (ownerId(c.env)==='owner'?defaultChannel(c.env):'none'));
+  const name = channelName(input.channel || await defaultChannel(c.env));
   const channel = await getChannel(c.env, name);
   const token = bearer(c.req.raw) || input.token || c.req.query('token') || '';
   await authorizePush(c.env, token, channel);
@@ -168,8 +157,8 @@ app.get('/api/channel', async c => {
   return c.json({success: true, data: rows.results.map(({token_hash, ...row}) => ({...row, has_token: !!token_hash}))});
 });
 
-app.on('PUT', ['/api/channel/:name', '/api/channel'], async c => {
-  const name = channelName(c.req.param('name') ?? c.req.query('name') ?? '');
+app.put('/api/channel', async c => {
+  const name = channelName(c.req.query('name') ?? '');
   if (name === 'none') throw new ApiError('none 是保留的内置渠道');
   const body = await parseInput(c.req.raw);
   const type = field(body, 'type', 32);
@@ -205,11 +194,11 @@ app.on('PUT', ['/api/channel/:name', '/api/channel'], async c => {
   return c.json({success: true, data: {name, type}});
 });
 
-app.on('PATCH', ['/api/channel/:name', '/api/channel'], async c => {
+app.patch('/api/channel', async c => {
   const body = await parseInput(c.req.raw);
   if (typeof body.enabled !== 'boolean') throw new ApiError('enabled 必须为布尔值');
   const result = await c.env.DB.prepare('UPDATE channels SET enabled = ?, updated_at = ? WHERE name = ? AND owner_id=?')
-    .bind(body.enabled ? 1 : 0, nowSeconds(), channelName(c.req.param('name') ?? c.req.query('name') ?? ''),ownerId(c.env)).run();
+    .bind(body.enabled ? 1 : 0, nowSeconds(), channelName(c.req.query('name') ?? ''),ownerId(c.env)).run();
   if (!result.meta.changes) throw new ApiError('渠道不存在', 404);
   return c.json({success: true});
 });

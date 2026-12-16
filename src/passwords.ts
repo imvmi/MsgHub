@@ -1,5 +1,5 @@
 import {ApiError} from './errors';
-import {equalToken,hmacBase64} from './security';
+import {equalToken} from './security';
 
 // Production Workers cap WebCrypto PBKDF2 at 100000 (local workerd does not).
 const rounds = 100000;
@@ -21,10 +21,7 @@ export async function hashPassword(password: string): Promise<string> {
 }
 export async function verifyPassword(password: string, encoded: string | null): Promise<boolean> {
   // Perform the same KDF for nonexistent users to avoid a cheap username timing oracle.
-  const [scheme,count,salt,expected,legacyPepper]=(encoded || `${schemeName}$${rounds}$AAAAAAAAAAAAAAAAAAAAAA==$invalid`).split('$');
-  if(![schemeName,'pbkdf2-sha256-hmac-v1'].includes(scheme!)||Number(count)!==rounds||!salt||!expected) return false;
-  const hash=await derive(password,bytes(salt),Number(count));
-  // Migration embeds only the one-way derived legacy verifier material, never the encryption key.
-  if(scheme==='pbkdf2-sha256-hmac-v1') return !!legacyPepper&&equalToken(await hmacBase64(legacyPepper,`${salt}:${hash}`),expected);
-  return equalToken(hash,expected);
+  const [scheme,count,salt,expected]=(encoded || `${schemeName}$${rounds}$AAAAAAAAAAAAAAAAAAAAAA==$invalid`).split('$');
+  if(scheme!==schemeName||Number(count)!==rounds||!salt||!expected) return false;
+  return equalToken(await derive(password,bytes(salt),rounds),expected);
 }

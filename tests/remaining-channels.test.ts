@@ -6,7 +6,7 @@ import {tencentRequest,sanitizeEmailHtml} from '../src/channels/extra';
 import {validateConfig} from '../src/channels/config';
 import {mockFetch} from './network';
 import {saveChannel,request} from './helpers';
-import type {Channel,ChannelType,PushPayload} from '../src/types';
+import type {Channel,PushPayload} from '../src/types';
 const message:PushPayload={title:'部署提醒',description:'描述',content:'**正文**',url:'https://example.com/message',to:'',render_mode:'markdown'};
 const config={
  email:{secret:'resend-secret',from:'notify@example.com',account_id:'a@example.com'},
@@ -28,9 +28,9 @@ describe('remaining upstream channel adapters',()=>{
  it('validates all six channel types and preserves/redacts credentials when edited',async()=>{
   for(const type of Object.keys(config) as (keyof typeof config)[]){
    await saveChannel(type,type,config[type]);
-   const get=await request(`/api/channel/${type}`);const data=(await get.json<{data:{config:Record<string,unknown>;has_secret:boolean}}>()).data;
+   const get=await request(`/api/channel?name=${type}`);const data=(await get.json<{data:{config:Record<string,unknown>;has_secret:boolean}}>()).data;
    expect(data.has_secret).toBe(true);expect(JSON.stringify(data)).not.toContain(config[type].secret);
-   expect((await request(`/api/channel/${type}`,{type,config:{...data.config,secret:''},preserve_secrets:true},env.ADMIN_PASSWORD,'PUT')).status).toBe(200);
+   expect((await request(`/api/channel?name=${type}`,{type,config:{...data.config,secret:''},preserve_secrets:true},env.ADMIN_PASSWORD,'PUT')).status).toBe(200);
   }
   for(const [type,bad] of [['client',{secret:'short'}],['email',{...config.email,from:'bad\r\nBcc:evil'}],['lark_app',{...config.lark_app,account_id:'wrong'}],['corp_app',{...config.corp_app,app_id:'wwCorp'}],['one_bot',{...config.one_bot,url:'http://127.0.0.1'}],['tencent_alarm',{...config.tencent_alarm,other:'gz'}]] as const)expect(()=>validateConfig(type,bad)).toThrow();
  });

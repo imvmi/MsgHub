@@ -13,7 +13,11 @@ export function adminUsername(env: AppEnv): string {
   const name = env.ADMIN_USERNAME?.trim() ?? '';
   return /^[A-Za-z0-9_-]{1,32}$/.test(name) ? name : '';
 }
-export const defaultChannel = (env: AppEnv) => env.DEFAULT_CHANNEL?.trim() || 'none';
+/** The current user's default channel (settings page); `none` when not configured. */
+export async function defaultChannel(env: AppEnv): Promise<string> {
+  const row = await env.DB.prepare('SELECT default_channel FROM user_settings WHERE user_id=?').bind(ownerId(env)).first<{default_channel: string}>();
+  return row?.default_channel || 'none';
+}
 export function asActor(env: AppEnv, row: UserRow): Actor {
   return {id:row.id,username:row.id==='owner'?adminUsername(env):row.username,display_name:row.display_name,role:row.role,auth_version:row.auth_version};
 }

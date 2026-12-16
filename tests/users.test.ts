@@ -96,10 +96,10 @@ describe('tenant data isolation',()=>{
   await saveChannel('owner-secret','bark',{secret:'private-device'});
   await ownChannel(a);await ownChannel(b);
   expect((await json(a,'/api/channel')).data.map((c:any)=>c.name)).toEqual(['共同渠道']);
-  expect((await call(a,'/api/channel/owner-secret')).status).toBe(404);
-  expect((await call(a,'/api/channel/owner-secret',{enabled:false},'PATCH')).status).toBe(404);
-  expect((await call(a,'/api/channel/owner-secret',undefined,'DELETE')).status).toBe(404);
-  expect((await call(a,'/api/channel/group',{type:'group',config:{members:[{channel:'owner-secret'}]}},'PUT')).status).toBe(404);
+  expect((await call(a,'/api/channel?name=owner-secret')).status).toBe(404);
+  expect((await call(a,'/api/channel?name=owner-secret',{enabled:false},'PATCH')).status).toBe(404);
+  expect((await call(a,'/api/channel?name=owner-secret',undefined,'DELETE')).status).toBe(404);
+  expect((await call(a,'/api/channel?name=group',{type:'group',config:{members:[{channel:'owner-secret'}]}},'PUT')).status).toBe(404);
   const send=(cookie:string)=>SELF.fetch(origin+'/api/send',{method:'POST',headers:{Cookie:cookie,Origin:origin,'Content-Type':'application/json','Idempotency-Key':'shared-key'},body:JSON.stringify({channel:'共同渠道',description:'private'})});
   const first=await (await send(a)).json<{uuid:string}>(),repeat=await (await send(a)).json<{uuid:string}>(),other=await (await send(b)).json<{uuid:string}>();
   expect(first.uuid).toBe(repeat.uuid);expect(first.uuid).not.toBe(other.uuid);
@@ -122,9 +122,9 @@ describe('tenant data isolation',()=>{
   expect((await request(`/api/message/status/${uuid}`,undefined,bobToken)).status).toBe(401);
   expect((await request('/api/channel',undefined,token)).status).toBe(401);
   const channelToken='channel-specific-000000000000000000000000';
-  await json(a,'/api/channel/own',{type:'none',config:{},token:channelToken},'PUT');
+  await json(a,'/api/channel?name=own',{type:'none',config:{},token:channelToken},'PUT');
   expect((await request('/push/alice',{channel:'own',description:'allowed'},channelToken)).status).toBe(200);
-  await json(b,'/api/channel/own',{type:'none',config:{}},'PUT');
+  await json(b,'/api/channel?name=own',{type:'none',config:{}},'PUT');
   expect((await request('/push/bob',{channel:'own',description:'no'},channelToken)).status).toBe(401);
   const fresh=await pushToken(a);expect(fresh).not.toBe(token);expect((await request('/push/alice',{description:'no'},token)).status).toBe(401);
  });
@@ -195,16 +195,20 @@ describe('optional UI-managed push authentication',()=>{
   expect((await request('/push/admin',{channel:'protected',description:'allowed'},channelToken)).status).toBe(200);
   expect(await env.DB.prepare("SELECT push_auth_required,push_token_hash FROM users WHERE id='owner'").first()).toEqual({push_auth_required:0,push_token_hash:null});
  });
- it('keeps migrated legacy passwords working and upgrades them on successful login',async()=>{
-  const account=await create('legacy');
-  const {hashPassword}=await import('../src/passwords');const {hmacBase64}=await import('../src/security');
-  const [,rounds,salt,derived]=(await hashPassword(password)).split('$');
-  const pepper=await hmacBase64('legacy-test-encryption-key','msgpusher/password-pepper/v1');
-  const legacy=['pbkdf2-sha256-hmac-v1',rounds,salt,await hmacBase64(pepper,`${salt}:${derived}`),pepper].join('$');
-  await env.DB.prepare('UPDATE users SET password_hash=? WHERE id=?').bind(legacy,account.id).run();
-  const cookie=await login('legacy');expect((await call(cookie,'/api/session')).status).toBe(200);
-  const stored=await env.DB.prepare('SELECT password_hash FROM users WHERE id=?').bind(account.id).first<{password_hash:string}>();
-  expect(stored!.password_hash).toMatch(/^pbkdf2-sha256-v2\$/);expect(stored!.password_hash).not.toContain(pepper);
-  await login('legacy');
+});
+
+describe('default push channel',()=>{
+ it('is configured per user in settings and used when channel is omitted',async()=>{
+  expect((await (await request('/api/settings',undefined,env.ADMIN_PASSWORD)).json<{data:{default_channel:string}}>()).data.default_channel).toBe('none');
+  expect((await request('/api/settings',{default_channel:'missing'},env.ADMIN_PASSWORD,'PUT')).status).toBe(404);
+  await saveChannel('primary','none');
+  expect((await request('/api/settings',{default_channel:'primary'},env.ADMIN_PASSWORD,'PUT')).status).toBe(200);
+  const settings=await (await request('/api/settings',undefined,env.ADMIN_PASSWORD)).json<{data:{default_channel:string;retention_days:number}}>();
+  expect(settings.data).toEqual({default_channel:'primary',retention_days:0});
+  const sent=await (await request('/push/admin',{description:'uses default'},'test-push-token-00000000000000000000000000000')).json<{uuid:string}>();
+  expect(await env.DB.prepare('SELECT channel FROM messages WHERE id=?').bind(sent.uuid).first('channel')).toBe('primary');
+  expect((await request('/api/channel?name=primary',undefined,env.ADMIN_PASSWORD,'DELETE')).status).toBe(409);
+  expect((await request('/api/settings',{retention_days:3},env.ADMIN_PASSWORD,'PUT')).status).toBe(200);
+  expect((await (await request('/api/settings',undefined,env.ADMIN_PASSWORD)).json<{data:{default_channel:string}}>()).data.default_channel).toBe('primary');
  });
 });

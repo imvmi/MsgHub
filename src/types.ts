@@ -5,8 +5,6 @@ export type AppEnv = Cloudflare.Env & {
   ADMIN_TOTP_SECRET: string;
   /** Text variable set in the Worker dashboard; the super administrator cannot log in without it. */
   ADMIN_USERNAME?: string;
-  /** Optional text variable: default channel for the super administrator's pushes. */
-  DEFAULT_CHANNEL?: string;
 };
 
 export const channelTypes = ['none', 'bark', 'discord', 'telegram', 'corp', 'ding', 'lark', 'custom', 'group', 'test', 'email', 'lark_app', 'corp_app', 'one_bot', 'tencent_alarm', 'client'] as const;

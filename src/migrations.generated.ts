@@ -3,89 +3,37 @@ export const migrations: {name: string; queries: string[]}[] = [
   {
     "name": "0001_initial.sql",
     "queries": [
-      "CREATE TABLE channels (\n  name TEXT PRIMARY KEY,\n  type TEXT NOT NULL,\n  enabled INTEGER NOT NULL DEFAULT 1 CHECK(enabled IN (0, 1)),\n  config_encrypted TEXT NOT NULL,\n  token_hash TEXT,\n  created_at INTEGER NOT NULL,\n  updated_at INTEGER NOT NULL\n)",
-      "CREATE TABLE messages (\n  id TEXT PRIMARY KEY,\n  channel TEXT NOT NULL,\n  payload TEXT NOT NULL,\n  async INTEGER NOT NULL CHECK(async IN (0, 1)),\n  status INTEGER NOT NULL DEFAULT 1,\n  created_at INTEGER NOT NULL\n)",
-      "CREATE INDEX messages_created ON messages(created_at DESC, id DESC)",
+      "CREATE TABLE users (\n  id TEXT PRIMARY KEY,\n  username TEXT NOT NULL UNIQUE,\n  display_name TEXT NOT NULL,\n  password_hash TEXT,\n  role TEXT NOT NULL DEFAULT 'user' CHECK(role IN ('owner','admin','user')),\n  enabled INTEGER NOT NULL DEFAULT 1 CHECK(enabled IN (0,1)),\n  auth_version INTEGER NOT NULL DEFAULT 0,\n  push_token_hash TEXT,\n  push_auth_required INTEGER NOT NULL DEFAULT 0 CHECK(push_auth_required IN (0,1)),\n  created_at INTEGER NOT NULL,\n  updated_at INTEGER NOT NULL\n)",
+      "INSERT INTO users(id,username,display_name,role,created_at,updated_at)\n  VALUES('owner','@owner','超级管理员','owner',unixepoch(),unixepoch())",
+      "CREATE TABLE user_settings (\n  user_id TEXT PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,\n  retention_days INTEGER NOT NULL DEFAULT 0 CHECK(retention_days BETWEEN 0 AND 3650)\n)",
+      "INSERT INTO user_settings(user_id,retention_days) VALUES('owner',0)",
+      "CREATE TABLE channels (\n  owner_id TEXT NOT NULL DEFAULT 'owner' REFERENCES users(id) ON DELETE CASCADE,\n  name TEXT NOT NULL,\n  type TEXT NOT NULL,\n  enabled INTEGER NOT NULL DEFAULT 1 CHECK(enabled IN (0,1)),\n  config_json TEXT NOT NULL,\n  token_hash TEXT,\n  created_at INTEGER NOT NULL,\n  updated_at INTEGER NOT NULL,\n  PRIMARY KEY(owner_id,name)\n)",
+      "CREATE TABLE messages (\n  id TEXT PRIMARY KEY,\n  owner_id TEXT NOT NULL DEFAULT 'owner',\n  channel TEXT NOT NULL,\n  payload TEXT NOT NULL,\n  async INTEGER NOT NULL CHECK(async IN (0,1)),\n  status INTEGER NOT NULL DEFAULT 1,\n  request_key TEXT,\n  request_hash TEXT,\n  created_at INTEGER NOT NULL\n)",
+      "CREATE INDEX messages_created ON messages(created_at DESC,id DESC)",
+      "CREATE INDEX messages_owner_created ON messages(owner_id,created_at DESC,id DESC)",
+      "CREATE UNIQUE INDEX message_request_key ON messages(request_key) WHERE request_key IS NOT NULL",
       "CREATE TABLE deliveries (\n  id TEXT PRIMARY KEY,\n  message_id TEXT NOT NULL REFERENCES messages(id) ON DELETE CASCADE,\n  channel_name TEXT NOT NULL,\n  target TEXT NOT NULL DEFAULT '',\n  status TEXT NOT NULL DEFAULT 'pending' CHECK(status IN ('pending','processing','sent','failed')),\n  attempts INTEGER NOT NULL DEFAULT 0,\n  next_attempt_at INTEGER NOT NULL DEFAULT 0,\n  last_enqueued_at INTEGER NOT NULL DEFAULT 0,\n  lease_until INTEGER NOT NULL DEFAULT 0,\n  lease_token TEXT,\n  error TEXT,\n  updated_at INTEGER NOT NULL\n)",
       "CREATE INDEX deliveries_message ON deliveries(message_id)",
-      "CREATE INDEX deliveries_outbox ON deliveries(status, next_attempt_at, last_enqueued_at)"
-    ]
-  },
-  {
-    "name": "0002_console.sql",
-    "queries": [
-      "CREATE TABLE sessions (\n  token_hash TEXT PRIMARY KEY,\n  admin_fingerprint TEXT NOT NULL,\n  expires_at INTEGER NOT NULL\n)",
+      "CREATE INDEX deliveries_outbox ON deliveries(status,next_attempt_at,last_enqueued_at)",
+      "CREATE TABLE sessions (\n  token_hash TEXT PRIMARY KEY,\n  user_id TEXT NOT NULL DEFAULT 'owner',\n  auth_version INTEGER NOT NULL DEFAULT 0,\n  admin_fingerprint TEXT NOT NULL,\n  expires_at INTEGER NOT NULL\n)",
       "CREATE INDEX sessions_expiry ON sessions(expires_at)",
+      "CREATE INDEX sessions_user ON sessions(user_id)",
+      "CREATE TABLE login_challenges (\n  token_hash TEXT PRIMARY KEY,\n  user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,\n  auth_version INTEGER NOT NULL,\n  admin_fingerprint TEXT NOT NULL,\n  totp_fingerprint TEXT NOT NULL,\n  expires_at INTEGER NOT NULL\n)",
+      "CREATE INDEX login_challenges_expiry ON login_challenges(expires_at)",
       "CREATE TABLE rate_limits (\n  key TEXT PRIMARY KEY,\n  count INTEGER NOT NULL,\n  expires_at INTEGER NOT NULL\n)",
       "CREATE INDEX rate_expiry ON rate_limits(expires_at)",
-      "CREATE TABLE settings (key TEXT PRIMARY KEY, value TEXT NOT NULL)",
-      "INSERT INTO settings VALUES ('retention_days', '0')",
-      "CREATE TABLE webhooks (\n  id TEXT PRIMARY KEY,\n  name TEXT NOT NULL,\n  channel TEXT NOT NULL,\n  enabled INTEGER NOT NULL DEFAULT 1 CHECK(enabled IN (0,1)),\n  token_hash TEXT NOT NULL,\n  extract_rule TEXT NOT NULL,\n  construct_rule TEXT NOT NULL,\n  created_at INTEGER NOT NULL,\n  updated_at INTEGER NOT NULL\n)",
-      "ALTER TABLE messages ADD COLUMN request_key TEXT",
-      "ALTER TABLE messages ADD COLUMN request_hash TEXT",
-      "CREATE UNIQUE INDEX message_request_key ON messages(request_key) WHERE request_key IS NOT NULL",
-      "CREATE TABLE shares (\n  token_hash TEXT PRIMARY KEY,\n  message_id TEXT NOT NULL REFERENCES messages(id) ON DELETE CASCADE,\n  expires_at INTEGER NOT NULL\n)",
-      "CREATE INDEX share_message ON shares(message_id)"
-    ]
-  },
-  {
-    "name": "0003_wechat_tokens.sql",
-    "queries": [
-      "CREATE TABLE provider_tokens (\n  cache_key TEXT PRIMARY KEY,\n  token_encrypted TEXT,\n  expires_at INTEGER NOT NULL DEFAULT 0,\n  lease_until INTEGER NOT NULL DEFAULT 0,\n  lease_token TEXT\n)",
-      "CREATE INDEX provider_tokens_expiry ON provider_tokens(expires_at, lease_until)"
-    ]
-  },
-  {
-    "name": "0004_users.sql",
-    "queries": [
-      "CREATE TABLE users (\n  id TEXT PRIMARY KEY,\n  username TEXT NOT NULL UNIQUE,\n  display_name TEXT NOT NULL,\n  password_hash TEXT,\n  role TEXT NOT NULL DEFAULT 'user' CHECK(role IN ('owner','admin','user')),\n  enabled INTEGER NOT NULL DEFAULT 1 CHECK(enabled IN (0,1)),\n  auth_version INTEGER NOT NULL DEFAULT 0,\n  push_token_hash TEXT,\n  created_at INTEGER NOT NULL,\n  updated_at INTEGER NOT NULL\n)",
-      "INSERT INTO users(id,username,display_name,role,created_at,updated_at)\n  VALUES('owner','@owner','超级管理员','owner',unixepoch(),unixepoch())",
-      "CREATE TABLE channels_scoped (\n  owner_id TEXT NOT NULL DEFAULT 'owner' REFERENCES users(id) ON DELETE CASCADE,\n  name TEXT NOT NULL,\n  type TEXT NOT NULL,\n  enabled INTEGER NOT NULL DEFAULT 1 CHECK(enabled IN (0,1)),\n  config_encrypted TEXT NOT NULL,\n  token_hash TEXT,\n  created_at INTEGER NOT NULL,\n  updated_at INTEGER NOT NULL,\n  PRIMARY KEY(owner_id,name)\n)",
-      "INSERT INTO channels_scoped(name,type,enabled,config_encrypted,token_hash,created_at,updated_at)\n  SELECT name,type,enabled,config_encrypted,token_hash,created_at,updated_at FROM channels",
-      "DROP TABLE channels",
-      "ALTER TABLE channels_scoped RENAME TO channels",
-      "ALTER TABLE messages ADD COLUMN owner_id TEXT NOT NULL DEFAULT 'owner'",
-      "ALTER TABLE webhooks ADD COLUMN owner_id TEXT NOT NULL DEFAULT 'owner'",
-      "ALTER TABLE sessions ADD COLUMN user_id TEXT NOT NULL DEFAULT 'owner'",
-      "ALTER TABLE sessions ADD COLUMN auth_version INTEGER NOT NULL DEFAULT 0",
-      "CREATE INDEX messages_owner_created ON messages(owner_id,created_at DESC,id DESC)",
+      "CREATE TABLE webhooks (\n  id TEXT PRIMARY KEY,\n  owner_id TEXT NOT NULL DEFAULT 'owner',\n  name TEXT NOT NULL,\n  channel TEXT NOT NULL,\n  enabled INTEGER NOT NULL DEFAULT 1 CHECK(enabled IN (0,1)),\n  auth_required INTEGER NOT NULL DEFAULT 0 CHECK(auth_required IN (0,1)),\n  token_hash TEXT NOT NULL,\n  extract_rule TEXT NOT NULL,\n  condition_rule TEXT NOT NULL DEFAULT '[]',\n  construct_rule TEXT NOT NULL,\n  created_at INTEGER NOT NULL,\n  updated_at INTEGER NOT NULL\n)",
       "CREATE INDEX webhooks_owner ON webhooks(owner_id)",
-      "CREATE INDEX sessions_user ON sessions(user_id)",
-      "CREATE TABLE user_settings (\n  user_id TEXT PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,\n  retention_days INTEGER NOT NULL DEFAULT 0 CHECK(retention_days BETWEEN 0 AND 3650)\n)",
-      "INSERT INTO user_settings(user_id,retention_days)\n  SELECT 'owner',CAST(value AS INTEGER) FROM settings WHERE key='retention_days'"
+      "CREATE TABLE shares (\n  token_hash TEXT PRIMARY KEY,\n  message_id TEXT NOT NULL REFERENCES messages(id) ON DELETE CASCADE,\n  expires_at INTEGER NOT NULL\n)",
+      "CREATE INDEX share_message ON shares(message_id)",
+      "CREATE TABLE provider_tokens (\n  cache_key TEXT PRIMARY KEY,\n  token_value TEXT,\n  expires_at INTEGER NOT NULL DEFAULT 0,\n  lease_until INTEGER NOT NULL DEFAULT 0,\n  lease_token TEXT\n)",
+      "CREATE INDEX provider_tokens_expiry ON provider_tokens(expires_at,lease_until)"
     ]
   },
   {
-    "name": "0005_optional_webhook_auth.sql",
+    "name": "0002_default_channel.sql",
     "queries": [
-      "ALTER TABLE webhooks ADD COLUMN auth_required INTEGER NOT NULL DEFAULT 0 CHECK(auth_required IN (0,1))",
-      "UPDATE webhooks SET token_hash=''"
-    ]
-  },
-  {
-    "name": "0006_plaintext_optional_push.sql",
-    "queries": [
-      "CREATE TABLE plaintext_migration_guard (ready INTEGER NOT NULL CHECK(ready=1))",
-      "INSERT INTO plaintext_migration_guard VALUES(CASE WHEN\n  EXISTS(SELECT 1 FROM channels WHERE NOT json_valid(config_encrypted)) OR\n  EXISTS(SELECT 1 FROM users WHERE password_hash LIKE 'pbkdf2-sha256-hmac-v1$%' AND\n    length(password_hash)-length(replace(password_hash,'$',''))<>4)\n  THEN 0 ELSE 1 END)",
-      "DROP TABLE plaintext_migration_guard",
-      "ALTER TABLE channels RENAME COLUMN config_encrypted TO config_json",
-      "DELETE FROM provider_tokens",
-      "ALTER TABLE provider_tokens RENAME COLUMN token_encrypted TO token_value",
-      "ALTER TABLE users ADD COLUMN push_auth_required INTEGER NOT NULL DEFAULT 0 CHECK(push_auth_required IN (0,1))",
-      "UPDATE users SET push_token_hash=NULL"
-    ]
-  },
-  {
-    "name": "0007_webhook_conditions.sql",
-    "queries": [
-      "ALTER TABLE webhooks ADD COLUMN condition_rule TEXT NOT NULL DEFAULT '[]'"
-    ]
-  },
-  {
-    "name": "0008_login_challenges.sql",
-    "queries": [
-      "CREATE TABLE login_challenges (\n  token_hash TEXT PRIMARY KEY,\n  user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,\n  auth_version INTEGER NOT NULL,\n  admin_fingerprint TEXT NOT NULL,\n  totp_fingerprint TEXT NOT NULL,\n  expires_at INTEGER NOT NULL\n)",
-      "CREATE INDEX login_challenges_expiry ON login_challenges(expires_at)"
+      "ALTER TABLE user_settings ADD COLUMN default_channel TEXT NOT NULL DEFAULT 'none'"
     ]
   }
 ];
