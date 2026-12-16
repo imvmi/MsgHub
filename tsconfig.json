@@ -8,6 +8,7 @@
     "noUncheckedIndexedAccess": true,
     "skipLibCheck": true,
     "noEmit": true,
+    "resolveJsonModule": true,
     "types": ["node"]
   },
   "include": ["worker/**/*.ts", "shared/**/*.ts", "worker-configuration.d.ts"]

@@ -20,6 +20,7 @@ import { bearer, equalToken, hashToken } from '../security';
 import { idempotencyKey, submit } from '../submit';
 import { constructMessage, validateRules, type WebhookRow } from '../webhook';
 import { channelTypes, type AppEnv, type Channel, type MessageRow } from '../types';
+import { version } from '../../package.json';
 
 // Routes reachable without a management session: login, push, inbound Webhooks, shares, client sockets.
 export const publicRoutes = new Hono<{ Bindings: AppEnv }>();
@@ -42,7 +43,7 @@ async function authorizePush(env: AppEnv, token: string, channel: Channel): Prom
 publicRoutes.get('/api/status', (c) =>
   c.json({
     success: true,
-    data: { name: '星驿 MsgHub', version: '0.5.0', mode: 'multi-user', channels: channelTypes },
+    data: { name: '星驿 MsgHub', version, mode: 'multi-user', channels: channelTypes },
   }),
 );
 
