@@ -78,8 +78,9 @@ npm run deploy
 worker/            Cloudflare Worker 后端
   index.ts         入口：中间件、路由挂载、Queue 与 Cron 处理
   routes/          按功能拆分的 HTTP 路由（public、channels、messages、webhooks、settings、users）
-  channels/        各推送渠道的配置校验与发送实现
+  channels/        推送渠道：plugins/ 下每种渠道一个文件，index.ts 负责注册
   migrate.ts       首次请求时自动执行数据库迁移
+shared/            前后端共用的 API 类型与渠道列表
 web/               React 工作台（Vite 构建到 web/dist，由 Workers Static Assets 托管）
 migrations/        D1 数据库迁移 SQL
 tests/worker/      Workers 运行时测试（Vitest）
@@ -101,7 +102,8 @@ npm run dev
 `setup:local` 生成被 Git 忽略的 `.dev.vars`（用户名 `admin`、随机密码和 TOTP 密钥）并初始化本地数据库，全程不需要登录 Cloudflare。打开 `http://localhost:8787`，用 `.dev.vars` 里的密码和按 TOTP 密钥生成的验证码登录。开发界面时可另开 `npm run dev:web` 使用 Vite 热更新。
 
 ```sh
-npm run check       # 类型检查、构建、dry-run 和后端测试
+npm run format      # Prettier 格式化并自动修复 ESLint 问题
+npm run check       # 代码检查、类型检查、构建、dry-run 和后端测试
 npm run test:e2e    # 浏览器测试，需先 npx playwright install chromium
 ```
 

@@ -1,6 +1,6 @@
 import { activeUser, asActor, ownerId } from './identity';
 import { getChannel } from './channels/config';
-import { sendChannel } from './channels/send';
+import { sendChannel } from './channels';
 import { ApiError, DeliveryError } from './errors';
 import type { AppEnv, DeliveryRow, MessageRow, PushPayload, QueueJob } from './types';
 import { hashToken } from './security';

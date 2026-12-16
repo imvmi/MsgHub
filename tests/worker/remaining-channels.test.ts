@@ -1,9 +1,9 @@
 import { env } from 'cloudflare:workers';
 import { describe, it, expect } from 'vitest';
 import { createHash, createHmac } from 'node:crypto';
-import { sendChannel } from '../../worker/channels/send';
-import { tencentRequest, sanitizeEmailHtml } from '../../worker/channels/extra';
-import { validateConfig } from '../../worker/channels/config';
+import { sendChannel, validateConfig } from '../../worker/channels';
+import { sanitizeEmailHtml } from '../../worker/channels/plugins/email';
+import { tencentRequest } from '../../worker/channels/plugins/tencent-alarm';
 import { mockFetch } from './network';
 import { saveChannel, request } from './helpers';
 import type { Channel, PushPayload } from '../../worker/types';

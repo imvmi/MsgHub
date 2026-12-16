@@ -70,3 +70,23 @@ export async function invalidateToken(env: AppEnv, token: ProviderToken) {
     .bind(token.key, token.stored)
     .run();
 }
+
+/**
+ * Calls a provider with a cached access token. `call` returns an error when the provider rejected
+ * the token itself; the token is then dropped and the call retried once with a fresh one.
+ */
+export async function withProviderToken(
+  env: AppEnv,
+  identity: string[],
+  refresh: () => Promise<{ token: unknown; expires: unknown }>,
+  call: (token: string) => Promise<DeliveryError | void>,
+): Promise<void> {
+  for (let attempt = 0; attempt < 2; attempt++) {
+    const token = await cachedToken(env, identity, refresh);
+    const rejected = await call(token.value);
+    if (!rejected) return;
+    // An old request must not invalidate a newer token refreshed by another consumer.
+    await invalidateToken(env, token);
+    if (attempt) throw rejected;
+  }
+}

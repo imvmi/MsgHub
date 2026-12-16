@@ -1,8 +1,7 @@
 import { createHmac } from 'node:crypto';
 import { expectHttp } from './network';
 import { describe, expect, it, vi } from 'vitest';
-import { buildRequest, sendChannel } from '../../worker/channels/send';
-import { validateConfig } from '../../worker/channels/config';
+import { buildRequest, sendChannel, validateConfig } from '../../worker/channels';
 import type { Channel, ChannelConfig, ChannelType, PushPayload } from '../../worker/types';
 
 const payload: PushPayload = {

@@ -1,11 +1,6 @@
 import { Hono } from 'hono';
-import {
-  channelName,
-  getChannel,
-  publicChannel,
-  resolveTargets,
-  validateConfig,
-} from '../channels/config';
+import { validateConfig } from '../channels';
+import { channelName, getChannel, publicChannel, resolveTargets } from '../channels/config';
 import { nowSeconds } from '../delivery';
 import { ApiError } from '../errors';
 import { defaultChannel, ownerId } from '../identity';

@@ -1,7 +1,7 @@
 import { env } from 'cloudflare:workers';
 import { describe, expect, it } from 'vitest';
-import { sendChannel } from '../../worker/channels/send';
-import { getChannel, validateConfig } from '../../worker/channels/config';
+import { sendChannel, validateConfig } from '../../worker/channels';
+import { getChannel } from '../../worker/channels/config';
 import { runDelivery } from '../../worker/delivery';
 import type { Channel, PushPayload } from '../../worker/types';
 import { expectHttp, mockFetch } from './network';
@@ -178,7 +178,7 @@ describe('WeChat test account', () => {
     expectHttp(sendUrl(), 302, 'secret', { headers: { location: 'https://example.com' } });
     await expect(sendChannel(channel, message, env)).rejects.toMatchObject({
       retryable: false,
-      message: '微信上游 HTTP 302',
+      message: '上游 HTTP 302',
     });
     await expect(sendChannel(channel, { ...message, to: 'one|two' }, env)).rejects.toThrow(
       'OpenID',
