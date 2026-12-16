@@ -1,6 +1,6 @@
 import { useEffect, useId, useRef, useState } from 'react';
 import type { Account } from './api';
-import { Icon } from './ui';
+import { Icon, Logo } from './ui';
 
 export function Navigation({
   user,
@@ -49,7 +49,7 @@ export function Navigation({
       <div className="sidebar-header">
         <a className="brand" href="#messages" onClick={close}>
           <span>
-            <Icon name="send" />
+            <Logo />
           </span>
           星驿
         </a>
@@ -67,9 +67,6 @@ export function Navigation({
         </button>
       </div>
       <div id={menuId} className={`sidebar-menu${open ? ' is-open' : ''}`}>
-        <div className="workspace-label">
-          个人工作台 <span>WORKERS</span>
-        </div>
         <nav aria-label="主导航">
           {items.map(([id, icon, label]) => (
             <a
@@ -84,7 +81,6 @@ export function Navigation({
             >
               <Icon name={icon} />
               {label}
-              {view === id && <i />}
             </a>
           ))}
         </nav>

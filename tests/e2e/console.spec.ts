@@ -48,12 +48,12 @@ test('browser console: login, channel, async message, safe Markdown, shares and 
   await expect(page.getByRole('button', { name: '管理员密码登录' })).toHaveCount(0);
   await page.screenshot({ path: 'test-results/login-desktop.png', fullPage: true });
   await fillAdminLogin(page, true);
-  await expect(page.getByRole('heading', { name: '消息中心.' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: '消息中心' })).toBeVisible();
   expect(await page.evaluate(() => Object.keys(localStorage))).toEqual([]);
   expect(await page.evaluate(() => Object.keys(sessionStorage))).toEqual([]);
   expect((await context.cookies()).find((c) => c.name === 'mp_session')?.httpOnly).toBe(true);
   await page.getByRole('link', { name: '使用指南' }).click();
-  await expect(page.getByRole('heading', { name: '使用指南.' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: '使用指南' })).toBeVisible();
   await expect(page.locator('.guide-url').first()).toHaveText(
     new URL('/push/admin', page.url()).href,
   );
@@ -226,14 +226,14 @@ test('mobile navigation and layout remain usable', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto('/');
   await fillAdminLogin(page);
-  await expect(page.getByRole('heading', { name: '消息中心.' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: '消息中心' })).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(
     true,
   );
   await page.screenshot({ path: 'test-results/messages-mobile.png', fullPage: true });
   await page.getByRole('button', { name: '展开导航' }).click();
   await page.getByRole('link', { name: '使用指南' }).click();
-  await expect(page.getByRole('heading', { name: '使用指南.' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: '使用指南' })).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(
     true,
   );
@@ -264,7 +264,7 @@ test('synchronous failure opens the saved message and exposes failed-only retry'
 }) => {
   await page.goto('/');
   await fillAdminLogin(page);
-  await expect(page.getByRole('heading', { name: '消息中心.' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: '消息中心' })).toBeVisible();
   const id = 'fixture-sync-failed';
   await page.route('**/api/send', (route) =>
     route.fulfill({
@@ -375,7 +375,7 @@ test('administrator creates a user with a private workspace, resets password and
     await member.getByLabel('用户名', { exact: true }).fill(username);
     await member.getByLabel('密码', { exact: true }).fill(password);
     await member.getByRole('button', { name: '登录', exact: true }).click();
-    await expect(member.getByRole('heading', { name: '消息中心.' })).toBeVisible();
+    await expect(member.getByRole('heading', { name: '消息中心' })).toBeVisible();
     await expect(member.getByRole('link', { name: '用户管理', exact: true })).toHaveCount(0);
     await expect(member.getByRole('heading', { name: '还没有消息', exact: true })).toBeVisible();
     await member.getByRole('link', { name: '使用指南' }).click();
@@ -420,7 +420,7 @@ test('administrator creates a user with a private workspace, resets password and
     await row.getByRole('button', { name: '启用', exact: true }).click();
     await expect(row.getByText('已启用', { exact: true })).toBeVisible();
     await member.getByRole('button', { name: '登录', exact: true }).click();
-    await expect(member.getByRole('heading', { name: '工作台设置.' })).toBeVisible();
+    await expect(member.getByRole('heading', { name: '设置' })).toBeVisible();
     await member.getByRole('button', { name: '退出登录' }).click();
     page.once('dialog', (d) => d.accept());
     await row.getByRole('button', { name: '禁用', exact: true }).click();

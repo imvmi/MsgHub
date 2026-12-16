@@ -160,11 +160,7 @@ export function Users({ current, notify }: { current: Account; notify: (s: strin
     <>
       <div className="page-heading">
         <div>
-          <div className="eyebrow">USER MANAGEMENT</div>
-          <h1>
-            用户管理<span className="title-dot">.</span>
-          </h1>
-          <p>为每个人创建独立的通知工作台。</p>
+          <h1>用户管理</h1>
         </div>
         <button className="primary" onClick={() => setEditing(null)}>
           <Icon name="plus" />
@@ -178,7 +174,6 @@ export function Users({ current, notify }: { current: Account; notify: (s: strin
             <h2>
               用户列表 <span className="count">{total}</span>
             </h2>
-            <p>管理账号与角色，渠道和消息按用户隔离。</p>
           </div>
         </div>
         <div className="toolbar">

@@ -19,12 +19,12 @@
 .webhook-rule-hint {
   margin-top: 8px;
   color: var(--muted);
-  font-size: 11px;
+  font-size: 12px;
   line-height: 1.7;
 }
 .webhook-rule-hint code {
-  color: #315b47;
-  background: #f2f6f0;
+  color: #3446c0;
+  background: #f2f2f4;
   padding: 1px 3px;
   border-radius: 3px;
 }
@@ -38,26 +38,26 @@
 }
 .condition-empty {
   padding: 20px;
-  border: 1px dashed #d8e3da;
+  border: 1px dashed #dbdce0;
   border-radius: 9px;
-  background: #fafcfa;
+  background: #fbfbfb;
   text-align: center;
 }
 .condition-empty strong {
   display: block;
   font-size: 12px;
-  color: #587061;
+  color: #5c5f6c;
 }
 .condition-empty p {
   margin-top: 4px;
   color: var(--muted);
-  font-size: 11px;
+  font-size: 12px;
 }
 .condition-rule-card {
   padding: 16px;
-  border: 1px solid #dce6de;
+  border: 1px solid #dfe0e3;
   border-radius: 10px;
-  background: #fbfcfb;
+  background: #fbfbfc;
 }
 .condition-rule-card > header {
   display: flex;
@@ -81,14 +81,14 @@
   gap: 8px;
   margin: 0;
   color: var(--muted);
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 500;
 }
 .condition-rule-header-actions select {
   width: auto;
   min-width: 140px;
   padding: 7px 9px;
-  font-size: 11px;
+  font-size: 12px;
 }
 .condition-section-title {
   display: flex;
@@ -102,14 +102,14 @@
   width: 23px;
   height: 23px;
   border-radius: 7px;
-  background: #eaf3ed;
+  background: #ededf0;
   color: var(--green);
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 700;
 }
 .condition-section-title small {
   color: var(--muted);
-  font-size: 10px;
+  font-size: 12px;
 }
 .condition-then {
   margin-top: 16px;
@@ -126,7 +126,7 @@
   gap: 9px;
   align-items: start;
   padding: 11px;
-  border: 1px solid #e6ece7;
+  border: 1px solid #e6e7ec;
   border-radius: 8px;
   background: #fff;
 }
@@ -137,8 +137,8 @@
 }
 .condition-row label > span,
 .assignment-row label > span {
-  color: #809087;
-  font-size: 9px;
+  color: #7e8292;
+  font-size: 12px;
   font-weight: 500;
 }
 .condition-row select,
@@ -146,7 +146,7 @@
 .assignment-row select,
 .assignment-row input {
   padding: 8px 9px;
-  font-size: 11px;
+  font-size: 12px;
 }
 .condition-comparison {
   display: grid;
@@ -161,8 +161,8 @@
 }
 .condition-no-value {
   padding-top: 23px;
-  color: #9aa69f;
-  font-size: 11px;
+  color: #989ba8;
+  font-size: 12px;
 }
 .condition-case {
   grid-column: 1/-1 !important;
@@ -171,7 +171,7 @@
   align-items: center;
   gap: 6px !important;
   color: var(--muted);
-  font-size: 9px !important;
+  font-size: 12px !important;
 }
 .condition-case input {
   width: 13px;
@@ -186,8 +186,8 @@
   padding: 0;
   border: 0;
   border-radius: 7px;
-  background: #f7f8f7;
-  color: #9aa69f;
+  background: #f7f7f8;
+  color: #989ba8;
   font-size: 18px;
 }
 .condition-remove:hover:not(:disabled) {
@@ -201,7 +201,7 @@
   border: 0;
   background: none;
   color: var(--green);
-  font-size: 10px;
+  font-size: 12px;
 }
 .condition-add svg,
 .condition-add-rule svg {
@@ -211,7 +211,7 @@
 .condition-add-rule {
   justify-self: start;
   padding: 9px 12px;
-  font-size: 11px;
+  font-size: 12px;
 }
 .assignment-row {
   grid-template-columns: minmax(120px, 1fr) minmax(200px, 2fr) minmax(125px, 1fr) 28px;
@@ -263,7 +263,7 @@
   padding: 18px;
   border: 1px solid var(--line);
   border-radius: 9px;
-  background: #f8faf7;
+  background: #f8f8f9;
   overflow-wrap: anywhere;
 }
 .webhook-preview-result h3 {

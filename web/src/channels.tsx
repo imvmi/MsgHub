@@ -503,11 +503,7 @@ export function Channels({ notify }: { notify: (s: string) => void }) {
     <>
       <div className="page-heading">
         <div>
-          <div className="eyebrow">DELIVERY CHANNELS</div>
-          <h1>
-            推送渠道<span className="title-dot">.</span>
-          </h1>
-          <p>配置一次，让每条通知找到合适的出口。</p>
+          <h1>推送渠道</h1>
         </div>
         <button className="primary" onClick={() => setEditor('')}>
           <Icon name="plus" />
@@ -518,33 +514,26 @@ export function Channels({ notify }: { notify: (s: string) => void }) {
       <div className="channel-grid">
         <article className="channel-card builtin">
           <div className="channel-card-top">
-            <span className="channel-logo">
-              <Icon name="channel" />
-            </span>
             <span className="badge sent">
               <i />
-              内置渠道
+              内置
             </span>
           </div>
           <h2>none</h2>
           <p>仅保存消息，不向外部平台发送。</p>
           <div className="channel-card-footer">
-            <span>适合测试与记录</span>
             <button
               className="text-button"
               disabled={busy === 'none'}
               onClick={() => action('none', 'test')}
             >
-              发送测试 →
+              测试
             </button>
           </div>
         </article>
         {items.map((c) => (
           <article className="channel-card" key={c.name}>
             <div className="channel-card-top">
-              <span className={`channel-logo logo-${c.type}`}>
-                {labels[c.type]?.slice(0, 1) || 'C'}
-              </span>
               <span className={`badge ${c.enabled ? 'sent' : 'disabled'}`}>
                 <i />
                 {c.enabled ? '已启用' : '已停用'}

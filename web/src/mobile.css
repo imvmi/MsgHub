@@ -26,8 +26,11 @@
   }
   .navigation-toggle {
     display: inline-flex;
-    padding: 8px 10px;
-    font-size: 13px;
+    padding: 8px;
+    border: 0;
+  }
+  .navigation-toggle span {
+    display: none;
   }
   .sidebar-menu {
     display: none;
@@ -91,10 +94,10 @@
     padding: 24px max(16px, env(safe-area-inset-right)) 24px max(16px, env(safe-area-inset-left));
   }
   h1 {
-    font-size: 25px;
+    font-size: 20px;
   }
   .eyebrow {
-    font-size: 9px;
+    font-size: 12px;
     margin-bottom: 10px;
   }
   .page-heading {
@@ -113,17 +116,17 @@
     font-size: 13px;
   }
   .stats {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 10px;
-    margin-bottom: 22px;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 8px;
+    margin-bottom: 16px;
   }
   .stats > div {
     min-width: 0;
-    padding: 14px;
+    padding: 10px 12px;
   }
   .stats strong {
-    font-size: 27px;
-    margin: 12px 0 8px;
+    font-size: 20px;
+    margin: 8px 0 0;
     overflow-wrap: anywhere;
   }
   .panel-heading {
@@ -210,10 +213,10 @@
     font-size: 12px;
   }
   .responsive-table .badge {
-    font-size: 11px;
+    font-size: 12px;
   }
   .responsive-table .id-preview {
-    font-size: 11px;
+    font-size: 12px;
   }
   .responsive-table .row-actions {
     display: flex;
@@ -394,7 +397,7 @@
     max-width: 100%;
     max-height: 100dvh;
     margin: auto 0 0;
-    border-radius: 16px 16px 0 0;
+    border-radius: 10px 16px 0 0;
     overflow-y: auto;
     overscroll-behavior: contain;
     padding-bottom: env(safe-area-inset-bottom);
@@ -549,7 +552,7 @@
   footer {
     padding: 20px max(16px, env(safe-area-inset-right)) max(20px, env(safe-area-inset-bottom))
       max(16px, env(safe-area-inset-left));
-    font-size: 10px;
+    font-size: 12px;
     flex-wrap: wrap;
   }
   footer span {
@@ -616,7 +619,7 @@
     max-width: 880px;
     max-height: calc(100dvh - 32px);
     margin: auto;
-    border-radius: 16px;
+    border-radius: 10px;
   }
   .guide-example-controls {
     grid-template-columns: minmax(0, 1fr);

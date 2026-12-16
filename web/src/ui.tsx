@@ -2,6 +2,18 @@ import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
 import { marked } from 'marked';
 import DOMPurify from 'dompurify';
 
+/** The 星驿 mark: a large and a small four-point star. */
+export function Logo() {
+  return (
+    <svg viewBox="0 0 64 64" aria-hidden="true" fill="currentColor">
+      <path d="M29 13c1.6 9.4 5.6 13.4 15 15-9.4 1.6-13.4 5.6-15 15-1.6-9.4-5.6-13.4-15-15 9.4-1.6 13.4-5.6 15-15Z" />
+      <path
+        d="M46 37c.7 4 2.3 5.6 6.3 6.3-4 .7-5.6 2.3-6.3 6.3-.7-4-2.3-5.6-6.3-6.3 4-.7 5.6-2.3 6.3-6.3Z"
+        opacity=".7"
+      />
+    </svg>
+  );
+}
 export function Icon({ name }: { name: string }) {
   const paths: Record<string, string> = {
     menu: 'M4 6h16M4 12h16M4 18h16',

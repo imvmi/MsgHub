@@ -349,11 +349,7 @@ export function Webhooks({ notify }: { notify: (s: string) => void }) {
     <>
       <div className="page-heading">
         <div>
-          <div className="eyebrow">INCOMING WEBHOOKS</div>
-          <h1>
-            连接外部事件<span className="title-dot">.</span>
-          </h1>
-          <p>将第三方 JSON 事件转换为通知，交给指定渠道发送。</p>
+          <h1>Webhook</h1>
         </div>
         <button className="primary" onClick={() => setEditing(null)}>
           <Icon name="plus" />
@@ -367,7 +363,6 @@ export function Webhooks({ notify }: { notify: (s: string) => void }) {
             <h2>
               入站 Webhook <span className="count">{items.length}</span>
             </h2>
-            <p>默认仅凭调用地址触发，也可开启独立 Bearer Token 鉴权</p>
           </div>
         </div>
         {items.length ? (
@@ -452,14 +447,6 @@ export function Webhooks({ notify }: { notify: (s: string) => void }) {
           </Empty>
         )}
       </section>
-      <div className="tip">
-        <Icon name="hook" />
-        <p>
-          <strong>提取、处理、构造</strong>
-          <br />
-          支持对象属性、数组下标和声明式条件处理；不执行脚本或复杂 GJSON 查询。
-        </p>
-      </div>
       {editing !== undefined && (
         <HookEditor
           hook={editing}

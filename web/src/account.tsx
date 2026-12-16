@@ -94,7 +94,6 @@ export function AccountSettings({
       <div className="panel-heading">
         <div>
           <h2>账号与推送令牌</h2>
-          <p>{profile?.username} · 登录信息和个人脚本接入</p>
         </div>
       </div>
       <form onSubmit={save}>
@@ -162,10 +161,7 @@ export function AccountSettings({
           />
           启用推送 Token 鉴权
         </label>
-        <p className="muted">
-          默认关闭，直接调用推送地址即可发送。单独配置了渠道 Token
-          的渠道仍需鉴权。关闭时清除账号推送 Token。
-        </p>
+        <p className="muted">关闭时调用推送地址无需 Token；单独设置了 Token 的渠道仍需鉴权。</p>
         {pushAuth && (
           <label>
             推送 Token（选填）

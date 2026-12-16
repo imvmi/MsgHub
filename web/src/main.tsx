@@ -1,7 +1,7 @@
 import { StrictMode, useCallback, useEffect, useState, type FormEvent } from 'react';
 import { createRoot } from 'react-dom/client';
 import { api, date, type Account } from './api';
-import { ErrorNotice, Icon, Markdown } from './ui';
+import { ErrorNotice, Icon, Logo, Markdown } from './ui';
 import { Messages } from './messages';
 import { Channels } from './channels';
 import { Webhooks } from './webhooks';
@@ -11,7 +11,6 @@ import { Guide } from './guide';
 import { Navigation } from './navigation';
 import './styles.css';
 import './mobile.css';
-import { version } from '../../package.json';
 
 function Login({ onLogin }: { onLogin: () => void }) {
   const [username, setUsername] = useState(''),
@@ -50,7 +49,7 @@ function Login({ onLogin }: { onLogin: () => void }) {
     <main className="login">
       <section className="login-form">
         <span className="login-mark">
-          <Icon name="send" />
+          <Logo />
         </span>
         <h1 className="login-title">星驿</h1>
         {challenge ? (
@@ -132,7 +131,7 @@ function Shared() {
     <main className="shared">
       <div className="brand">
         <span>
-          <Icon name="send" />
+          <Logo />
         </span>
         星驿 <small>共享消息</small>
       </div>
@@ -190,7 +189,6 @@ function App() {
     ['settings', 'settings', '设置'],
     ...(user.role !== 'user' ? [['users', 'users', '用户管理']] : []),
   ];
-  const title = nav.find((n) => n[0] === view)?.[2] || '消息中心';
   async function logout() {
     try {
       await api('/session', 'DELETE');
@@ -203,14 +201,6 @@ function App() {
     <div className="workspace">
       <Navigation user={user} view={view} items={nav} onLogout={logout} />
       <div className="main-area">
-        <header className="topbar">
-          <div>
-            工作台 <span>/</span> <strong>{title}</strong>
-          </div>
-          <span className="online">
-            <i /> 服务已连接
-          </span>
-        </header>
         <main className="content">
           {notice && (
             <div className="toast" role="status">
@@ -232,10 +222,6 @@ function App() {
             <Messages notify={setNotice} />
           )}
         </main>
-        <footer>
-          星驿 <span>让每条消息有迹可循。</span>
-          <small>v{version} · 多用户工作台</small>
-        </footer>
       </div>
     </div>
   );

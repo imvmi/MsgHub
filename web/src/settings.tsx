@@ -99,11 +99,7 @@ export function Settings({
     <>
       <div className="page-heading">
         <div>
-          <div className="eyebrow">PREFERENCES</div>
-          <h1>
-            工作台设置<span className="title-dot">.</span>
-          </h1>
-          <p>让消息记录按你的节奏保留。</p>
+          <h1>设置</h1>
         </div>
       </div>
       <AccountSettings notify={notify} onLogout={onLogout} />
@@ -133,20 +129,6 @@ export function Settings({
             {busy ? '正在保存…' : '保存设置'}
           </button>
         </form>
-      </section>
-      <section className="panel settings-panel">
-        <div className="panel-heading">
-          <div>
-            <h2>关于星驿</h2>
-            <p>MsgHub · 多用户消息推送服务</p>
-          </div>
-        </div>
-        <div className="settings-copy">
-          <p>支持 16 种渠道类型、Webhook 字段映射、消息分享与失败重试。</p>
-          <p>
-            管理员可创建用户，各用户的渠道、消息和 Webhook 相互隔离。推送鉴权在本页配置，默认关闭。
-          </p>
-        </div>
       </section>
     </>
   );

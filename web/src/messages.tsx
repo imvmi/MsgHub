@@ -376,11 +376,7 @@ export function Messages({ notify }: { notify: (s: string) => void }) {
     <>
       <div className="page-heading">
         <div>
-          <div className="eyebrow">MESSAGE CENTER</div>
-          <h1>
-            消息中心<span className="title-dot">.</span>
-          </h1>
-          <p>每一次发送，每一个结果，都清晰可见。</p>
+          <h1>消息中心</h1>
         </div>
         <button className="primary" onClick={() => setCompose(true)}>
           <Icon name="plus" />
@@ -389,24 +385,20 @@ export function Messages({ notify }: { notify: (s: string) => void }) {
       </div>
       <div className="stats">
         <div>
-          <span>累计消息</span>
+          <span>全部</span>
           <strong>{Object.values(stats).reduce((n, v) => n + v, 0)}</strong>
-          <small>所有渠道的消息记录</small>
         </div>
         <div>
-          <span>发送成功</span>
+          <span>成功</span>
           <strong className="green">{stats['2'] || 0}</strong>
-          <small>全部子渠道投递完成</small>
         </div>
         <div>
-          <span>等待处理</span>
+          <span>处理中</span>
           <strong>{(stats['1'] || 0) + (stats['4'] || 0)}</strong>
-          <small>队列将自动处理</small>
         </div>
         <div>
-          <span>需要关注</span>
+          <span>失败</span>
           <strong className={stats['3'] ? 'red' : ''}>{stats['3'] || 0}</strong>
-          <small>存在失败的投递项</small>
         </div>
       </div>
       <ErrorNotice error={error} />
@@ -416,7 +408,6 @@ export function Messages({ notify }: { notify: (s: string) => void }) {
             <h2>
               消息记录 <span className="count">{total}</span>
             </h2>
-            <p>最近的消息与投递状态</p>
           </div>
           <div className="panel-actions">
             <button
@@ -494,7 +485,6 @@ export function Messages({ notify }: { notify: (s: string) => void }) {
                   <th role="columnheader">推送渠道</th>
                   <th role="columnheader">状态</th>
                   <th role="columnheader">发送时间</th>
-                  <th role="columnheader">操作</th>
                 </tr>
               </thead>
               <tbody role="rowgroup">
@@ -525,9 +515,6 @@ export function Messages({ notify }: { notify: (s: string) => void }) {
                         <button className="message-link" onClick={() => setDetail(m.id)}>
                           {m.title}
                         </button>
-                        <small className="mono id-preview">
-                          {m.id.slice(0, 8)} · {m.async ? '异步' : '同步'}
-                        </small>
                       </td>
                       <td role="cell" data-label="推送渠道">
                         <span className="channel-tag">{m.channel}</span>
@@ -537,15 +524,6 @@ export function Messages({ notify }: { notify: (s: string) => void }) {
                       </td>
                       <td role="cell" data-label="发送时间" className="date-cell">
                         {date(m.created_at)}
-                      </td>
-                      <td role="cell" className="row-actions">
-                        <button
-                          className="text-button"
-                          disabled={deleting}
-                          onClick={() => setDetail(m.id)}
-                        >
-                          查看详情 <span>↗</span>
-                        </button>
                       </td>
                     </tr>
                   );
@@ -609,15 +587,6 @@ export function Messages({ notify }: { notify: (s: string) => void }) {
           </div>
         </div>
       </section>
-      <div className="tip">
-        <Icon name="send" />
-        <p>
-          <strong>连接你的脚本和服务</strong>
-          <br />
-          通过推送 API 或 Webhook 接入现有系统，消息会自动出现在这里。
-        </p>
-        <a href="#webhooks">配置 Webhook →</a>
-      </div>
       {compose && (
         <Compose
           channels={channels}

@@ -92,34 +92,10 @@ export function Guide({ account }: { account: Account }) {
     <div className="guide">
       <div className="page-heading">
         <div>
-          <div className="eyebrow">GET STARTED</div>
-          <h1>
-            使用指南<span className="title-dot">.</span>
-          </h1>
-          <p>从创建渠道到用 API 发送第一条消息。</p>
+          <h1>使用指南</h1>
         </div>
       </div>
       <ErrorNotice error={error} />
-      <section className="guide-steps" aria-label="快速开始">
-        <article>
-          <span>01</span>
-          <h2>准备渠道</h2>
-          <p>在“推送渠道”创建并启用接收端。首次体验可选内置 none，只保存消息，不向外发送。</p>
-          <a href="#channels">前往推送渠道 →</a>
-        </article>
-        <article>
-          <span>02</span>
-          <h2>调用推送 API</h2>
-          <p>直接推送可用账号地址；接入外部事件可用含 UUID 的 Webhook 地址。选择适合你的示例。</p>
-          <a href="#api-example">查看调用示例 ↓</a>
-        </article>
-        <article>
-          <span>03</span>
-          <h2>查看结果</h2>
-          <p>接口返回消息 UUID。异步请求被接受后，在“消息中心”查看最终投递状态和失败原因。</p>
-          <a href="#messages">前往消息中心 →</a>
-        </article>
-      </section>
 
       <section className="panel guide-panel" id="api-example">
         <div className="panel-heading">
@@ -202,19 +178,17 @@ export function Guide({ account }: { account: Account }) {
                 </p>
               )}
               <p className="guide-tip">
-                GET 同样会创建并发送消息；参数需放在 URL 查询字符串中。建议优先使用
-                POST，避免正文出现在 URL、访问日志或被意外预取。Token 请放在 Authorization
-                请求头，不要写入 URL。
+                GET 参数会出现在 URL 和访问日志中，内容较长或敏感时请用 POST。
               </p>
               <p className="guide-tip">
                 {selected === 'none'
-                  ? '当前选择 none：只记录消息，不会通知第三方。'
-                  : '当前选择真实渠道：运行命令后会尝试向该渠道发送通知。'}
+                  ? 'none 只记录消息，不会对外发送。'
+                  : '运行命令会真实发送到该渠道。'}
                 {profile.push_auth_required
-                  ? '请将 <PUSH_TOKEN> 换成“设置”中的个人推送 Token；如果该渠道也设置了专用 Token，使用它也可以。'
+                  ? '请将 <PUSH_TOKEN> 换成个人推送 Token 或渠道专用 Token。'
                   : chosen?.has_token
                     ? '此渠道设置了专用 Token，请将 <PUSH_TOKEN> 换成该渠道 Token。'
-                    : '当前配置允许不带 Token 推送；如果之后开启推送鉴权，命令需要加入 Authorization 请求头。'}
+                    : ''}
               </p>
             </>
           ) : (
@@ -310,14 +284,12 @@ export function Guide({ account }: { account: Account }) {
           )}
           <p className="guide-tip">
             {hook
-              ? `当前示例使用“${hook.name}”的真实 UUID，事件字段按它的提取规则生成；实际发送的数据也必须匹配这些字段。`
+              ? `示例字段按“${hook.name}”的提取规则生成。`
               : '先到“Webhook”创建并启用一个 Webhook，再从此处选择它；上方 <UUID> 只是占位符。'}
             {hook?.auth_required
-              ? '此 Webhook 已启用独立鉴权，请将 <WEBHOOK_TOKEN> 换成创建或重置时保存的 Token；个人推送 Token 不适用。'
-              : 'Webhook 鉴权默认关闭，持有完整 URL 即可调用，请妥善保管。'}
-            GET
-            同样会触发发送，并执行字段提取、条件处理和模板构造。查询参数按顶层字符串字段读取，同名参数取最后一个值；嵌套对象和列表请使用
-            POST JSON。Token 请放在 Authorization 请求头。
+              ? '请将 <WEBHOOK_TOKEN> 换成该 Webhook 的 Token。'
+              : '未开启鉴权，持有地址即可调用，请妥善保管。'}
+            GET 只读取顶层字符串参数，嵌套数据请用 POST JSON。
           </p>
           <a href="#webhooks">前往 Webhook 管理 →</a>
         </div>
