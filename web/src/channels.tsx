@@ -150,7 +150,12 @@ function Editor({
               渠道类型
               <ChannelHelp type={type} />
             </span>
-            <select value={type} disabled={!!editing} onChange={(e) => changeType(e.target.value)}>
+            <select
+              aria-label="渠道类型"
+              value={type}
+              disabled={!!editing}
+              onChange={(e) => changeType(e.target.value)}
+            >
               {Object.entries(labels).map(([key, label]) => (
                 <option key={key} value={key}>
                   {label}

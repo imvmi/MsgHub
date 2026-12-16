@@ -11,6 +11,7 @@ import { Guide } from './guide';
 import { Navigation } from './navigation';
 import './styles.css';
 import './mobile.css';
+import { version } from '../../package.json';
 
 function Login({ onLogin }: { onLogin: () => void }) {
   const [username, setUsername] = useState(''),
@@ -233,7 +234,7 @@ function App() {
         </main>
         <footer>
           星驿 <span>让每条消息有迹可循。</span>
-          <small>v0.5 · 多用户工作台</small>
+          <small>v{version} · 多用户工作台</small>
         </footer>
       </div>
     </div>
