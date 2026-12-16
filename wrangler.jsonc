@@ -24,12 +24,12 @@
     "producers": [
       {
         "binding": "DELIVERY_QUEUE",
-        "queue": "msghub-delivery",
+        "queue": "msghub",
       },
     ],
     "consumers": [
       {
-        "queue": "msghub-delivery",
+        "queue": "msghub",
         "max_batch_size": 5,
         "max_batch_timeout": 1,
         "max_retries": 5,

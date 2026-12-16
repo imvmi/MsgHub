@@ -14,7 +14,7 @@
 
 ## 部署
 
-需要一个 Cloudflare 账号（免费计划即可）。部署时会自动创建 D1 数据库 `msghub`和队列 `msghub-delivery`；数据库表在 Worker 第一次处理请求时自动建好，无需手动执行 SQL。
+需要一个 Cloudflare 账号（免费计划即可）。部署时会自动创建 D1 数据库和队列（都叫 `msghub`）；数据库表在 Worker 第一次处理请求时自动建好，无需手动执行 SQL。
 
 ### 配置项
 
@@ -42,7 +42,7 @@ node -e "const a='ABCDEFGHIJKLMNOPQRSTUVWXYZ234567';console.log(Array.from(crypt
 ### 从 Git 仓库部署
 
 1. Fork 本仓库。
-2. 在 Cloudflare 控制台“存储和数据库 → Queues”创建队列 `msghub-delivery`（D1 数据库会在首次部署时自动创建）。
+2. 在 Cloudflare 控制台“存储和数据库 → Queues”创建队列 `msghub`（D1 数据库会在首次部署时自动创建）。
 3. 在 [Cloudflare Workers & Pages](https://dash.cloudflare.com/?to=/:account/workers-and-pages/create) 导入 Git 仓库，选中你的 Fork。
 4. 项目名称填 `msghub`（与 `wrangler.jsonc` 的 `name` 一致），构建命令留空，部署命令填 `npm run deploy`。
 5. 在 Worker 的“设置 → 变量和机密”添加文本变量 `ADMIN_USERNAME`，以及 Secret `ADMIN_PASSWORD`、`ADMIN_TOTP_SECRET`。
@@ -55,7 +55,7 @@ node -e "const a='ABCDEFGHIJKLMNOPQRSTUVWXYZ234567';console.log(Array.from(crypt
 ```sh
 npm ci
 npx wrangler login
-npx wrangler queues create msghub-delivery
+npx wrangler queues create msghub
 npx wrangler secret put ADMIN_PASSWORD
 npx wrangler secret put ADMIN_TOTP_SECRET
 npm run verify
@@ -107,20 +107,3 @@ npm run test:e2e    # 浏览器测试，需先 npx playwright install chromium
 ```
 
 修改数据库结构时，在 `migrations/` 新增编号递增的 SQL 文件即可，Worker 会在启动后自动应用。
-
-## 使用
-
-登录工作台后：
-
-1. 在「推送渠道」添加渠道。点击渠道类型旁的「?」查看该渠道需要哪些配置。
-2. 打开「使用指南」，复制按你的账号生成的推送示例，例如：
-
-```sh
-curl -X POST 'https://msg.example.com/push/<用户名>' \
-  -H 'Content-Type: application/json' \
-  -d '{"channel":"<渠道名>","title":"部署完成","description":"服务已更新"}'
-```
-
-3. 在「消息中心」查看发送结果，失败的消息可以重发或分享。
-
-需要接收第三方系统的事件时，在「Webhook」页面配置字段提取和消息模板，编辑器里的「?」有示例。超级管理员可在「用户管理」创建管理员和普通用户，各用户的数据相互隔离；推送鉴权、默认推送渠道和消息保留天数在「设置」页配置。

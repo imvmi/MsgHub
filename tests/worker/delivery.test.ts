@@ -219,7 +219,7 @@ describe('durable delivery and retries', () => {
       { channel: 'phone', to: '' },
     ]);
     const ctx = createExecutionContext();
-    const batch = createMessageBatch<QueueJob>('msghub-delivery', [
+    const batch = createMessageBatch<QueueJob>('msghub', [
       {
         id: 'q1',
         timestamp: new Date(),
@@ -234,7 +234,7 @@ describe('durable delivery and retries', () => {
     expect(result.retryMessages).toEqual([{ msgId: 'q1' }]);
     // The current test helper omits per-message delay in getQueueResult().
     expect(retry).toHaveBeenCalledWith({ delaySeconds: 30 });
-    const second = createMessageBatch<QueueJob>('msghub-delivery', [
+    const second = createMessageBatch<QueueJob>('msghub', [
       { id: 'q2', timestamp: new Date(), attempts: 1, body: { deliveryId: 'nonexistent' } },
     ]);
     await consumeQueue(second, env);
