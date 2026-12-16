@@ -1,0 +1,14 @@
+node_modules/
+dist/
+.wrangler/
+.dev.vars*
+!.dev.vars.example
+.env*
+coverage/
+.DS_Store
+web/dist/
+playwright-report/
+test-results/
+
+# Personal deployment config (account ID, database ID, routes)
+wrangler.production.jsonc

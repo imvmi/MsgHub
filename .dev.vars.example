@@ -1,0 +1,8 @@
+# Worker Secrets. The "Deploy to Cloudflare" button asks for each value below.
+# Locally, `npm run setup:local` writes random values to .dev.vars (git-ignored).
+#
+# Super administrator password. Use a long random value.
+ADMIN_PASSWORD=""
+# Base32 TOTP secret (A-Z, 2-7, at least 16 characters) for the super administrator's authenticator app.
+# Generate one with: node -e "const a='ABCDEFGHIJKLMNOPQRSTUVWXYZ234567';console.log(Array.from(crypto.getRandomValues(new Uint8Array(32)),b=>a[b&31]).join(''))"
+ADMIN_TOTP_SECRET=""
