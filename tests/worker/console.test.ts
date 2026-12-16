@@ -1,14 +1,14 @@
 import {env} from 'cloudflare:workers';
 import {SELF,createExecutionContext} from 'cloudflare:test';
 import {describe,it,expect,vi} from 'vitest';
-import worker from '../src';
-import {createMessage,runDelivery} from '../src/delivery';
-import {getChannel} from '../src/channels/config';
-import {maintenance} from '../src/maintenance';
-import {constructMessage,validateRules} from '../src/webhook';
-import {totpCode} from '../src/totp';
+import worker from '../../worker';
+import {createMessage,runDelivery} from '../../worker/delivery';
+import {getChannel} from '../../worker/channels/config';
+import {maintenance} from '../../worker/maintenance';
+import {constructMessage,validateRules} from '../../worker/webhook';
+import {totpCode} from '../../worker/totp';
 import {request,push,saveChannel} from './helpers';
-import type {PushPayload} from '../src/types';
+import type {PushPayload} from '../../worker/types';
 
 const origin='https://push.example.com';
 const payload:PushPayload={title:'test',description:'hello',content:'',to:'',url:'',render_mode:'markdown'};

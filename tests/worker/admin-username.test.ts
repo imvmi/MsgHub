@@ -1,7 +1,7 @@
 import {env} from 'cloudflare:workers';
 import {createExecutionContext} from 'cloudflare:test';
 import {describe,expect,it} from 'vitest';
-import worker from '../src';
+import worker from '../../worker';
 
 const origin='https://push.example.com';
 const call=(path:string,init:RequestInit,overrides:Partial<typeof env>)=>

@@ -1,6 +1,6 @@
-import {useEffect,useId,useState,type FormEvent} from 'react';
+import {useEffect,useState,type FormEvent} from 'react';
 import {api,type Channel,type Hook} from './api';
-import {Empty,ErrorNotice,Icon,Modal} from './ui';
+import {Empty,ErrorNotice,HelpTip,Icon,Modal} from './ui';
 import {ConditionEditor,extractVariableNames,parseConditionRules,serializeConditionRules} from './condition-editor';
 import {WebhookPreview} from './webhook-preview';
 import './webhooks.css';
@@ -13,11 +13,8 @@ const sampleConstruct={title:'{{service}} 部署通知',description:'{{status_te
 const sampleOutput={title:'订单服务 部署通知',description:'订单服务 在 production 部署成功'};
 
 function RuleHelp({kind}:{kind:'extract'|'condition'|'construct'}){
-  const [open,setOpen]=useState(false),helpId=useId();
   const name=kind==='extract'?'提取规则':kind==='condition'?'条件处理规则':'消息构造规则';
-  return <div className={`webhook-rule-help ${kind==='extract'?'':'webhook-rule-help-above'}`}>
-    <button type="button" aria-label={`查看${name}示例`} aria-expanded={open} aria-controls={helpId} onClick={()=>setOpen(value=>!value)}>?</button>
-    <div id={helpId} className="webhook-rule-popover" role="note" hidden={!open}>
+  return <HelpTip label={`查看${name}示例`} above={kind!=='extract'} closeLabel="收起示例">
       {kind==='extract'?<>
         <strong>从外部请求中取出需要的内容</strong>
         <p>假设向 Webhook 地址 POST 这段 JSON：</p><pre>{JSON.stringify(sampleInput,null,2)}</pre>
@@ -36,10 +33,15 @@ function RuleHelp({kind}:{kind:'extract'|'condition'|'construct'}){
         <p>需要汇总列表时，先把整个数组提取为变量（例如 <code>{'"items": "checks"'}</code>），再启用列表循环模板：</p>
         <pre>{JSON.stringify({$version:2,content:'{{#each items}}{{@number}}. {{item.name}}：{{item.status}}\n{{else}}暂无检查结果{{/each}}'},null,2)}</pre>
         <p>字符串列表使用 <code>{'{{item}}'}</code>；序号 <code>{'{{@number}}'}</code> 从 1 开始，<code>{'{{@index}}'}</code> 从 0 开始。只支持单层循环，每个数组最多 100 项，总循环最多 200 次；输出仍受消息字节限制约束。</p>
+        <ul>
+          <li><code>{'{{else}}'}</code> 是空数组时的输出，可省略；省略且描述和正文都为空时请求会被拒绝。</li>
+          <li>循环内可继续引用外部变量；外部变量也叫 <code>item</code> 时，用 <code>$item</code> 引用它。</li>
+          <li>不支持嵌套循环、表达式或函数；条件规则不能给循环来源数组赋值。</li>
+          <li>要输出字面量 <code>{'{{'}</code>，写成 <code>{'\\{{'}</code>（JSON 字符串中需再转义一次）。<code>null</code> 字段输出为空。</li>
+          <li>输出上限：标题 256、描述 8,192、正文 16,384、URL 2,048 字节，超出会报错而不是截断。</li>
+        </ul>
       </>}
-      <button type="button" className="text-button" onClick={()=>setOpen(false)}>收起示例</button>
-    </div>
-  </div>;
+  </HelpTip>;
 }
 
 function HookEditor({hook,channels,onClose,onSave}:{hook:Hook|null;channels:Channel[];onClose:()=>void;onSave:(result?:Credential)=>void}){

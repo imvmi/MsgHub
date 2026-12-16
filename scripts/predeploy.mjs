@@ -7,7 +7,7 @@ const text=await readFile(new URL('../'+file,import.meta.url),'utf8');
 const json=text.replace(/("(?:\\.|[^"\\])*")|\/\/[^\n]*|\/\*[\s\S]*?\*\//g,(m,str)=>str??'').replace(/,(\s*[}\]])/g,'$1');
 const config=JSON.parse(json);
 const errors=[];
-if(config.main!=='src/index.ts') errors.push(`main 必须是 src/index.ts，当前为 ${config.main}`);
+if(config.main!=='worker/index.ts') errors.push(`main 必须是 worker/index.ts，当前为 ${config.main}`);
 for(const secret of ['ADMIN_PASSWORD','ADMIN_TOTP_SECRET']) {
   if(config.vars&&secret in config.vars) errors.push(`${secret} 不能写在 vars 里，请用 wrangler secret put ${secret} 设置为 Secret`);
 }

@@ -1,5 +1,5 @@
 import {it,expect} from 'vitest';
-import {hashPassword,verifyPassword} from '../src/passwords';
+import {hashPassword,verifyPassword} from '../../worker/passwords';
 it('salts password hashes within the production PBKDF2 limit',async()=>{
  const a=await hashPassword('password-test-123'),b=await hashPassword('password-test-123');
  expect(a.split('$')[1]).toBe('100000');

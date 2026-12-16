@@ -1,4 +1,4 @@
-import {compileTemplate} from '../../src/webhook-template';
+import {compileTemplate} from '../../worker/webhook-template';
 
 function put(root:Record<string,unknown>,path:string[],value:unknown){
   let current:Record<string,unknown>|unknown[]=root;

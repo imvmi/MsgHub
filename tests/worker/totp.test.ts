@@ -1,5 +1,5 @@
 import {describe,expect,it} from 'vitest';
-import {totpCode,verifyTotp} from '../src/totp';
+import {totpCode,verifyTotp} from '../../worker/totp';
 
 describe('TOTP',()=>{
   const secret='GEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQ';

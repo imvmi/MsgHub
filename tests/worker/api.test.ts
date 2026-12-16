@@ -1,7 +1,7 @@
 import {env} from 'cloudflare:workers';
 import {SELF, createExecutionContext} from 'cloudflare:test';
 import {describe, expect, it} from 'vitest';
-import worker from '../src';
+import worker from '../../worker';
 import {push, request, saveChannel} from './helpers';
 
 describe('push API and authentication', () => {

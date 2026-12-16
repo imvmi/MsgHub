@@ -122,10 +122,10 @@
   .condition-rule-header-actions > label { flex-wrap: wrap; font-size: 12px; }
   .condition-row label > span, .assignment-row label > span { font-size: 12px; }
   .condition-add, .condition-add-rule { font-size: 13px; }
-  .webhook-rule-heading { flex-wrap: wrap; }
-  .webhook-rule-help { display: contents; }
-  .webhook-rule-help > button { min-width: 44px; min-height: 44px; }
-  .webhook-rule-help .webhook-rule-popover { position: static; transform: none; order: 3; flex-basis: 100%; width: 100%; max-height: none; box-shadow: none; padding: 14px; }
+  .webhook-rule-heading, .label-help { flex-wrap: wrap; }
+  .help-tip { display: contents; }
+  .help-tip > button { min-width: 44px; min-height: 44px; }
+  .help-tip .help-tip-popover { position: static; transform: none; order: 3; flex-basis: 100%; width: 100%; max-height: none; box-shadow: none; padding: 14px; }
   .guide-code-heading { gap: 12px; }
   .guide-tip { overflow-wrap: anywhere; }
   .guide-steps a { display: inline-flex; align-items: center; min-height: 44px; }

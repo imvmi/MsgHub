@@ -1,9 +1,9 @@
 import {env} from 'cloudflare:workers';
 import {createExecutionContext, createMessageBatch, getQueueResult} from 'cloudflare:test';
 import {describe, expect, it, vi} from 'vitest';
-import worker from '../src';
-import {consumeQueue, createMessage, enqueueDeliveries, nowSeconds, recoverOutbox, runDelivery} from '../src/delivery';
-import type {DeliveryRow, PushPayload, QueueJob} from '../src/types';
+import worker from '../../worker';
+import {consumeQueue, createMessage, enqueueDeliveries, nowSeconds, recoverOutbox, runDelivery} from '../../worker/delivery';
+import type {DeliveryRow, PushPayload, QueueJob} from '../../worker/types';
 import {push, request, saveChannel} from './helpers';
 import {expectHttp, mockFetch} from './network';
 

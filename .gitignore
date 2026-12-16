@@ -12,3 +12,6 @@ test-results/
 
 # Personal deployment config (account ID, database ID, routes)
 wrangler.production.jsonc
+
+# Generated from migrations/*.sql by scripts/gen-migrations.mjs
+worker/migrations.generated.ts

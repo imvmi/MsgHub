@@ -1,6 +1,6 @@
 import {describe,it,expect} from 'vitest';
-import {constructMessage,validateRules} from '../src/webhook';
-import {exampleEvent} from '../web/src/webhook-example';
+import {constructMessage,validateRules} from '../../worker/webhook';
+import {exampleEvent} from '../../web/src/webhook-example';
 
 const extract={items:'checks',service:'service'};
 function render(content:string,input:Record<string,unknown>,extra:Record<string,unknown>={}){

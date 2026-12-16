@@ -1,12 +1,12 @@
 import {env} from 'cloudflare:workers';
 import {describe,it,expect} from 'vitest';
 import {createHash,createHmac} from 'node:crypto';
-import {sendChannel} from '../src/channels/send';
-import {tencentRequest,sanitizeEmailHtml} from '../src/channels/extra';
-import {validateConfig} from '../src/channels/config';
+import {sendChannel} from '../../worker/channels/send';
+import {tencentRequest,sanitizeEmailHtml} from '../../worker/channels/extra';
+import {validateConfig} from '../../worker/channels/config';
 import {mockFetch} from './network';
 import {saveChannel,request} from './helpers';
-import type {Channel,PushPayload} from '../src/types';
+import type {Channel,PushPayload} from '../../worker/types';
 const message:PushPayload={title:'部署提醒',description:'描述',content:'**正文**',url:'https://example.com/message',to:'',render_mode:'markdown'};
 const config={
  email:{secret:'resend-secret',from:'notify@example.com',account_id:'a@example.com'},

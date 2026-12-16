@@ -2,7 +2,7 @@ import {env} from 'cloudflare:workers';
 import {SELF} from 'cloudflare:test';
 import {describe,it,expect} from 'vitest';
 import {request} from './helpers';
-import {hashToken} from '../src/security';
+import {hashToken} from '../../worker/security';
 
 const origin='https://push.example.com';
 const config={

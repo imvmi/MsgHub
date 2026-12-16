@@ -1,9 +1,9 @@
 import {createHmac} from 'node:crypto';
 import {expectHttp} from './network';
 import {describe, expect, it, vi} from 'vitest';
-import {buildRequest, sendChannel} from '../src/channels/send';
-import {validateConfig} from '../src/channels/config';
-import type {Channel, ChannelConfig, ChannelType, PushPayload} from '../src/types';
+import {buildRequest, sendChannel} from '../../worker/channels/send';
+import {validateConfig} from '../../worker/channels/config';
+import type {Channel, ChannelConfig, ChannelType, PushPayload} from '../../worker/types';
 
 const payload: PushPayload = {title: '状态', description: 'hello', content: '', url: '', to: '', render_mode: 'markdown'};
 const channel = (type: ChannelType, config: ChannelConfig): Channel => ({name: 'test', type, config, enabled: true, tokenHash: null});

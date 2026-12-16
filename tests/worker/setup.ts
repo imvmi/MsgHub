@@ -1,4 +1,4 @@
-import {hashToken} from '../src/security';
+import {hashToken} from '../../worker/security';
 import {env} from 'cloudflare:workers';
 import {applyD1Migrations} from 'cloudflare:test';
 import {afterEach, beforeAll, beforeEach, vi} from 'vitest';

@@ -1,7 +1,7 @@
 import {env} from 'cloudflare:workers';
 import {describe,expect,it} from 'vitest';
-import {applyMigrations,ensureSchema} from '../src/migrate';
-import {migrations} from '../src/migrations.generated';
+import {applyMigrations,ensureSchema} from '../../worker/migrate';
+import {migrations} from '../../worker/migrations.generated';
 
 const applied=async()=>(await env.DB.prepare('SELECT name FROM d1_migrations ORDER BY id').all<{name:string}>()).results.map(r=>r.name);
 

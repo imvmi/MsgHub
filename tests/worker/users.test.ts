@@ -2,9 +2,9 @@ import {env} from 'cloudflare:workers';
 import {SELF} from 'cloudflare:test';
 import {describe,it,expect} from 'vitest';
 import {request,saveChannel} from './helpers';
-import {runDelivery} from '../src/delivery';
-import {maintenance} from '../src/maintenance';
-import {totpCode} from '../src/totp';
+import {runDelivery} from '../../worker/delivery';
+import {maintenance} from '../../worker/maintenance';
+import {totpCode} from '../../worker/totp';
 
 const origin='https://push.example.com',password='User-Password-123';
 async function create(username:string,role='user') {

@@ -40,7 +40,7 @@ describe('Webhook preview and persisted list templates',()=>{
   it('rejects unauthenticated previews and cross-origin writes',async()=>{
     expect((await SELF.fetch(origin+'/api/webhook-preview',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({...rules,input})})).status).toBe(401);
     // Session cookies are subject to the existing shared Origin/CSRF checks.
-    const {hashToken}=await import('../src/security');
+    const {hashToken}=await import('../../worker/security');
     const token='preview-session';
     await env.DB.prepare('INSERT INTO sessions(token_hash,expires_at,admin_fingerprint,user_id,auth_version) VALUES(?,?,?,?,?)')
       .bind(await hashToken(token),Math.floor(Date.now()/1000)+3600,await hashToken(env.ADMIN_PASSWORD),'owner',0).run();

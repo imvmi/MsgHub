@@ -1,9 +1,9 @@
-// Bundles migrations/*.sql into src/migrations.generated.ts so the Worker can create
+// Bundles migrations/*.sql into worker/migrations.generated.ts so the Worker can create
 // its own schema on the first request. Run automatically by dev/test/verify/deploy.
 import {readdir,readFile,writeFile} from 'node:fs/promises';
 
 const dir=new URL('../migrations/',import.meta.url);
-const out=new URL('../src/migrations.generated.ts',import.meta.url);
+const out=new URL('../worker/migrations.generated.ts',import.meta.url);
 
 // Migrations contain no triggers or semicolons inside strings, so a line-based split is enough.
 function statements(sql) {

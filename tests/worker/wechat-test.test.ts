@@ -1,9 +1,9 @@
 import {env} from 'cloudflare:workers';
 import {describe, expect, it} from 'vitest';
-import {sendChannel} from '../src/channels/send';
-import {getChannel, validateConfig} from '../src/channels/config';
-import {runDelivery} from '../src/delivery';
-import type {Channel, PushPayload} from '../src/types';
+import {sendChannel} from '../../worker/channels/send';
+import {getChannel, validateConfig} from '../../worker/channels/config';
+import {runDelivery} from '../../worker/delivery';
+import type {Channel, PushPayload} from '../../worker/types';
 import {expectHttp, mockFetch} from './network';
 import {request, saveChannel} from './helpers';
 

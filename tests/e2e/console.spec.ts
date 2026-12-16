@@ -1,6 +1,6 @@
 import {readFile} from 'node:fs/promises';
 import {test,expect,type Page} from '@playwright/test';
-import {totpCode} from '../src/totp';
+import {totpCode} from '../../worker/totp';
 
 // Distinct simulated client IPs prevent independent browser flows sharing the login rate budget.
 test.beforeEach(async({page},info)=>{await page.setExtraHTTPHeaders({'CF-Connecting-IP':`192.0.2.${info.line%250+1}`});});

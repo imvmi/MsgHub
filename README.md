@@ -7,7 +7,7 @@
 
 ## 功能
 
-- 支持 `none`、`bark`、`discord`、`corp`、`telegram`、`ding`、`lark`、`custom`、`group`、`test`（微信测试号）、`email`、`lark_app`、`corp_app`、`one_bot`、`tencent_alarm` 和 `client`，覆盖原项目全部 16 类渠道。配置、兼容差异和依赖见 [渠道说明](docs/CHANNELS.md)。
+- 支持 `none`、`bark`、`discord`、`corp`、`telegram`、`ding`、`lark`、`custom`、`group`、`test`（微信测试号）、`email`、`lark_app`、`corp_app`、`one_bot`、`tencent_alarm` 和 `client`，覆盖原项目全部 16 类渠道。添加渠道时点击渠道类型旁的「?」可查看该渠道的配置说明。
 - 网页工作台：多用户与角色、渠道管理、消息搜索/筛选、失败项重发、Markdown 详情、限时分享、保留周期。
 - 入站 Webhook：字段提取、可视化条件规则、列表循环模板，支持 POST JSON 和 GET 查询参数。
 - 同步/异步发送、Queue 重试与 Cron 补偿、请求幂等、基础限流；超级管理员使用密码 + TOTP 两步登录。
@@ -64,7 +64,7 @@ npm run verify
 npm run deploy
 ```
 
-`verify` 做类型检查、静态构建和 Wrangler dry-run，不会部署。`deploy` 会先检查入口是 `src/index.ts`、`keep_vars` 已开启，且 `ADMIN_PASSWORD`、`ADMIN_TOTP_SECRET` 没有写在 `vars` 里。
+`verify` 做类型检查、静态构建和 Wrangler dry-run，不会部署。`deploy` 会先检查入口是 `worker/index.ts`、`keep_vars` 已开启，且 `ADMIN_PASSWORD`、`ADMIN_TOTP_SECRET` 没有写在 `vars` 里。
 
 首次部署时 Wrangler（4.45+）会自动创建 D1 数据库，并把数据库 ID 写回 `wrangler.jsonc`。不要提交这一改动：把个人配置（账户 ID、数据库 ID、路由等）另存为 `wrangler.production.jsonc`（已被 Git 忽略），之后用 `npm run deploy:prod` 部署；需要时用 `npx wrangler d1 migrations apply DB --remote -c wrangler.production.jsonc` 手动应用迁移。
 
@@ -75,6 +75,22 @@ npm run deploy
 3. 用 `https://` 加该域名打开工作台，输入 `ADMIN_USERNAME`、`ADMIN_PASSWORD` 和身份验证器中的验证码登录。
 
 推送地址、Webhook 地址和分享链接都按浏览器访问的域名生成，不需要另外配置站点地址。绑定了多个域名时，建议固定用其中一个管理，更换域名后记得同步更新已经分发出去的地址。
+
+## 项目结构
+
+```text
+worker/            Cloudflare Worker 后端
+  index.ts         入口：中间件、路由挂载、Queue 与 Cron 处理
+  routes/          按功能拆分的 HTTP 路由（public、channels、messages、webhooks、settings、users）
+  channels/        各推送渠道的配置校验与发送实现
+  migrate.ts       首次请求时自动执行数据库迁移
+web/               React 工作台（Vite 构建到 web/dist，由 Workers Static Assets 托管）
+migrations/        D1 数据库迁移 SQL
+tests/worker/      Workers 运行时测试（Vitest）
+tests/e2e/         浏览器端到端测试（Playwright）
+scripts/           本地初始化、迁移打包、部署前检查、本地冒烟测试
+examples/          WebSocket 客户端示例
+```
 
 ## 本地开发
 
@@ -108,7 +124,7 @@ npm run test:e2e
 
 在另一个终端保持 `npm run dev` 运行后，执行 `npm run smoke:local` 可验证真实本地 Queue 消费和 D1 持久化。本地 Cron 不会自动触发，可手动访问 `http://localhost:8787/cdn-cgi/local/scheduled` 测试定时补偿。
 
-数据库结构变更：在 `migrations/` 新增编号递增的 SQL 文件。`dev`、`test`、`verify` 和 `deploy` 会运行 `scripts/gen-migrations.mjs`，把迁移打包进 `src/migrations.generated.ts`，Worker 据此自动建表和升级。
+数据库结构变更：在 `migrations/` 新增编号递增的 SQL 文件。`dev`、`test`、`verify` 和 `deploy` 会运行 `scripts/gen-migrations.mjs`，把迁移打包进 `worker/migrations.generated.ts`（生成文件，不提交），Worker 据此自动建表和升级。
 
 ## 用户管理
 
@@ -177,6 +193,17 @@ Content-Type: application/json
 可在顶层设置 `"token": "<至少32字符的渠道Token>"` 和 `"enabled": true`。
 私有 IP、裸 IP、非 HTTPS、非 443 端口、含 URL 用户名/密码或片段的端点会被拒绝；不会跟随重定向。
 这只是 URL 语法防护，不是 DNS 级 SSRF 防护；当前由管理员创建的受信任用户可以配置端点。
+
+部分渠道的补充说明（工作台中的「?」有更完整的配置步骤）：
+
+- **email**：通过 Resend HTTP API 发送，不支持 SMTP 直连；需要 API Key 和已验证域名的发件邮箱，默认收件人最多 10 个。Markdown 会转换为清洗过的 HTML 并附带纯文本版本。
+- **lark_app**：飞书自建应用，需开启机器人和发消息权限并发布。接收人格式为 `open_id:` / `user_id:` / `union_id:` / `email:` / `chat_id:` 加值；国际版 `url` 填 `https://open.larksuite.com`。
+- **corp_app**：`other` 为 `app`（文本 / Markdown）或 `plugin`（微信插件链接卡片，消息须带 URL）。有可信 IP 限制时，`url` 可填你自己控制的固定出口代理，代理会收到应用 Secret 和 token。部分接收人失败不会自动重发。
+- **one_bot**：连接已运行的 OneBot 11 HTTP 服务，系统追加 `/send_msg`；接收人写 `user_123` 或 `group_123`。默认把 CQ 码当文本，`allow_cq` 开启后才解析。
+- **tencent_alarm**：使用 API 3.0 的 `SendCustomAlarmMsg`（TC3-HMAC-SHA256 签名），发送描述（为空时用正文），最多 1024 字节；接收人由告警策略决定。
+- **client**：自己的程序通过 WebSocket 连接 `wss://你的域名/api/register_client/用户名?channel=渠道名`，用 `Authorization: Bearer <连接密钥>` 鉴权（也兼容 `?secret=`，但会出现在日志中）。每个渠道同时只保留一个连接，最长 8 小时，支持 ping/pong。收到的 JSON 含 `title`、`description`、`content`、`url`、`to`、`render_mode`、`channel`、`timestamp`、`uuid`、`delivery_id`。客户端离线时同步发送记为失败、异步发送最多尝试 4 次，没有已读回执。示例客户端：`node examples/client.mjs https://你的域名 用户名 渠道名 /path/to/secret.txt`。
+
+各渠道均用模拟的上游响应测试，未用真实账号逐一联调；邮件、飞书/企业微信权限、OneBot、腾讯云的可用性请用自己的账号确认。
 
 自定义模板通过 JSON 值替换避免引号注入，支持 `$title`、`$description`、`$content`、`$url`、`$to`，以及对应的 `{{title}}` 形式：
 
@@ -377,7 +404,11 @@ GET 会创建并发送消息，查询内容会出现在 URL 中；较长或敏�
 
 支持点分属性和数字数组下标，最多 20 个提取变量、20 条条件规则；缺失字段明确报错。规则不执行代码或正则表达式。**不支持原 GJSON 的通配符、过滤器、管道或修饰符**，也不自动兼容各平台的专有签名协议。构造字段限 title/description/content/url；默认 Markdown、异步发送。
 
-需要汇总请求中的数组时，在编辑器勾选“启用列表循环模板”（构造规则增加 `"$version": 2`）。支持单层 `{{#each items}}…{{else}}空列表提示{{/each}}`、`{{item.name}}`、字符串列表的 `{{item}}` 和从 1 开始的 `{{@number}}`。下方“预览消息”可粘贴实际请求 JSON 验证结果，不保存或发送消息；已有模板保持原有行为。完整语法、兼容性、限额和预览接口见 [Webhook 列表模板](docs/WEBHOOK_TEMPLATES.md)。
+需要汇总请求中的数组时，在编辑器勾选“启用列表循环模板”（构造规则增加 `"$version": 2`）。支持单层 `{{#each items}}…{{else}}空列表提示{{/each}}`、`{{item.name}}`、字符串列表的 `{{item}}` 和从 1 开始的 `{{@number}}`。下方“预览消息”可粘贴实际请求 JSON 验证结果，不保存或发送消息；未勾选时只做简单变量替换。编辑器中「消息构造规则」旁的「?」列出了完整语法和限制。
+
+列表模板的要点：`{{else}}` 是空数组时的输出；只支持单层循环，不支持表达式和函数；循环内外部变量与 `item` 重名时用 `$item` 引用；字面量 `{{` 写成 `\{{`；`null` 输出为空。每个数组最多 100 项，一条消息累计最多循环 200 次；输出上限为标题 256、描述 8,192、正文 16,384、URL 2,048 字节，超出直接报错。
+
+预览接口 `POST /api/webhook-preview` 与工作台使用相同的鉴权，请求体为 `{extract_rule, condition_rule, construct_rule, input}`，返回与真实发送相同校验后的消息内容；不需要已有 Webhook 或渠道，不保存、不发送。请求体上限 98,304 字节（其中 `input` 最多 32,768 字节），每个账号每分钟最多 60 次。
 
 ## 请求幂等
 

@@ -1,4 +1,4 @@
-import {useEffect,useId,useRef,type ReactNode} from 'react';
+import {useEffect,useId,useRef,useState,type ReactNode} from 'react';
 import {marked} from 'marked';
 import DOMPurify from 'dompurify';
 
@@ -32,3 +32,11 @@ export function Markdown({text,mode='markdown'}:{text:string;mode?:string}) {
 }
 export function Empty({title,children}:{title:string;children?:ReactNode}) {return <div className="empty"><span className="empty-icon"><Icon name="send"/></span><h3>{title}</h3><p>{children}</p></div>;}
 export function ErrorNotice({error}:{error:string}) {return error?<div className="error" role="alert">{error}</div>:null;}
+/** Circled "?" button that toggles an inline help popover. */
+export function HelpTip({label,above=false,closeLabel='收起',children}:{label:string;above?:boolean;closeLabel?:string;children:ReactNode}) {
+  const [open,setOpen]=useState(false),helpId=useId();
+  return <div className={`help-tip${above?' help-tip-above':''}`}>
+    <button type="button" aria-label={label} aria-expanded={open} aria-controls={helpId} onClick={()=>setOpen(value=>!value)}>?</button>
+    <div id={helpId} className="help-tip-popover" role="note" hidden={!open}>{children}<p><button type="button" className="text-button" onClick={()=>setOpen(false)}>{closeLabel}</button></p></div>
+  </div>;
+}

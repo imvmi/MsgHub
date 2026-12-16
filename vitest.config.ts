@@ -15,5 +15,5 @@ export default defineConfig({
       },
     },
   })],
-  test: {include: ['tests/**/*.test.ts'], setupFiles: ['./tests/setup.ts'], fileParallelism: false},
+  test: {include: ['tests/worker/**/*.test.ts'], setupFiles: ['./tests/worker/setup.ts'], fileParallelism: false},
 });

@@ -1,6 +1,7 @@
 import {useEffect,useState,type FormEvent} from 'react';
 import {api,labels,type Channel} from './api';
 import {Empty,ErrorNotice,Icon,Modal} from './ui';
+import {ChannelHelp} from './channel-help';
 
 function Editor({editing,onClose,onSave}:{editing:string;onClose:()=>void;onSave:()=>void}){
   const [name,setName]=useState(editing),[type,setType]=useState('bark'),[url,setUrl]=useState(''),[secret,setSecret]=useState('');
@@ -21,7 +22,7 @@ function Editor({editing,onClose,onSave}:{editing:string;onClose:()=>void;onSave
   const secretLabel=type==='test'||type==='lark_app'?'AppSecret':type==='corp_app'?'应用 Secret':type==='tencent_alarm'?'SecretKey':type==='email'?'Resend API Key':type==='one_bot'?'OneBot Access Token（选填）':type==='client'?'客户端连接密钥':type==='telegram'?'Bot Token':type==='bark'?'Device Key':'签名密钥（选填）';
   return <Modal title={editing?'编辑渠道':'添加推送渠道'} onClose={onClose}><form onSubmit={save}>
     <div className="form-grid"><label>渠道名称<input required disabled={!!editing} value={name} onChange={e=>setName(e.target.value)} placeholder="1–64 个字符，例如：我的手机 📱"/></label>
-    <label>渠道类型<select value={type} disabled={!!editing} onChange={e=>changeType(e.target.value)}>{Object.entries(labels).map(([key,label])=><option key={key} value={key}>{label}</option>)}</select></label></div>
+    <label><span className="label-help">渠道类型<ChannelHelp type={type}/></span><select value={type} disabled={!!editing} onChange={e=>changeType(e.target.value)}>{Object.entries(labels).map(([key,label])=><option key={key} value={key}>{label}</option>)}</select></label></div>
     {!['none','group','telegram','test','email','tencent_alarm','client'].includes(type)&&<label>{urlLabel}<input type="url" value={url} onChange={e=>setUrl(e.target.value)} placeholder={old?.has_url?'已配置，留空保留':type==='bark'?'https://api.day.app':type==='lark_app'?'https://open.feishu.cn':type==='corp_app'?'https://qyapi.weixin.qq.com':'https://…'}/></label>}
     {['bark','telegram','ding','lark','test','email','lark_app','corp_app','one_bot','tencent_alarm','client'].includes(type)&&<label>{secretLabel}<input type="password" autoComplete="new-password" minLength={type==='client'?32:undefined} value={secret} onChange={e=>setSecret(e.target.value)} placeholder={old?.has_secret?'已配置，留空保留':type==='client'?'至少 32 字符，与推送 Token 独立':'输入渠道凭据'}/></label>}
     {['test','lark_app','corp_app','tencent_alarm'].includes(type)&&<label>{type==='corp_app'?'CorpID | AgentID':type==='tencent_alarm'?'SecretId':'AppID'}<input required value={appId} onChange={e=>setAppId(e.target.value)} placeholder={type==='corp_app'?'ww123456|1000002':type==='tencent_alarm'?'AKID…':'应用的 AppID'}/></label>}

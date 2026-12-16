@@ -28,3 +28,9 @@ html{scrollbar-gutter:stable}.markdown{overflow-wrap:anywhere}.markdown table{di
 .user>span{flex-shrink:0}
 .modal>header h2{min-width:0;overflow-wrap:anywhere;outline:none}
 .markdown pre,.plain-content{max-width:100%;overflow-x:auto}
+
+
+/* Circled "?" help popover */
+.help-tip{position:relative;display:inline-block}.help-tip>button{display:grid;place-items:center;margin:0;padding:0;width:19px;height:19px;border:1px solid #a7c1ad;border-radius:50%;background:#eef5ef;color:#25644d;font-size:12px;font-weight:700;line-height:1}.help-tip>button:hover{background:#dceee0}.help-tip-popover{display:none;position:absolute;left:0;top:calc(100% + 8px);z-index:8;width:min(450px,calc(100vw - 70px));max-height:55vh;overflow:auto;padding:16px 18px;border:1px solid #d6e5d8;border-radius:10px;background:#fff;box-shadow:0 12px 35px #173c2833;color:var(--ink);font-size:12px;line-height:1.65;font-weight:400}.help-tip-popover:not([hidden]){display:block}.help-tip-above .help-tip-popover{top:auto;bottom:calc(100% + 8px)}.help-tip-popover strong{display:block;font-size:13px}.help-tip-popover p{margin-top:9px}.help-tip-popover pre{margin:8px 0 0;padding:9px 11px;background:#f2f6f0;border-radius:6px;white-space:pre-wrap;overflow-wrap:anywhere;font-size:11px;line-height:1.5}.help-tip-popover code{font-size:11px;color:#25644d}.help-tip-popover ul{margin:8px 0 0;padding-left:18px}.help-tip-popover li{margin-top:3px}.help-tip-popover a{color:#25644d}
+.label-help{display:inline-flex;align-items:center;gap:7px}
+.label-help .help-tip-popover{left:auto;right:-12px;width:min(420px,calc(100vw - 70px))}
