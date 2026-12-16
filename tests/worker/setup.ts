@@ -1,8 +1,8 @@
-import {hashToken} from '../../worker/security';
-import {env} from 'cloudflare:workers';
-import {applyD1Migrations} from 'cloudflare:test';
-import {afterEach, beforeAll, beforeEach, vi} from 'vitest';
-import {assertNetworkDone, resetNetwork} from './network';
+import { hashToken } from '../../worker/security';
+import { env } from 'cloudflare:workers';
+import { applyD1Migrations } from 'cloudflare:test';
+import { afterEach, beforeAll, beforeEach, vi } from 'vitest';
+import { assertNetworkDone, resetNetwork } from './network';
 
 beforeAll(async () => {
   await applyD1Migrations(env.DB, env.TEST_MIGRATIONS);
@@ -21,9 +21,13 @@ beforeEach(async () => {
     env.DB.prepare('DELETE FROM messages'),
     env.DB.prepare('DELETE FROM channels'),
     env.DB.prepare("DELETE FROM user_settings WHERE user_id<>'owner'"),
-    env.DB.prepare("UPDATE user_settings SET retention_days=0,default_channel='none' WHERE user_id='owner'"),
+    env.DB.prepare(
+      "UPDATE user_settings SET retention_days=0,default_channel='none' WHERE user_id='owner'",
+    ),
     env.DB.prepare("DELETE FROM users WHERE id<>'owner'"),
-    env.DB.prepare("UPDATE users SET password_hash=NULL,auth_version=0,enabled=1,push_auth_required=1,push_token_hash=?,display_name='超级管理员' WHERE id='owner'").bind(await hashToken('test-push-token-00000000000000000000000000000')),
+    env.DB.prepare(
+      "UPDATE users SET password_hash=NULL,auth_version=0,enabled=1,push_auth_required=1,push_token_hash=?,display_name='超级管理员' WHERE id='owner'",
+    ).bind(await hashToken('test-push-token-00000000000000000000000000000')),
   ]);
 });
 

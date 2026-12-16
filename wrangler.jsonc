@@ -3,18 +3,12 @@
   "name": "msghub",
   "main": "worker/index.ts",
   "compatibility_date": "2026-10-02",
-  "compatibility_flags": [
-    "nodejs_compat"
-  ],
+  "compatibility_flags": ["nodejs_compat"],
   "assets": {
     "directory": "./web/dist",
     "binding": "ASSETS",
     "not_found_handling": "single-page-application",
-    "run_worker_first": [
-      "/api/*",
-      "/push/*",
-      "/webhook/*"
-    ]
+    "run_worker_first": ["/api/*", "/push/*", "/webhook/*"],
   },
   // ADMIN_USERNAME is a text variable set in the Worker dashboard; keep_vars stops deploys from removing it.
   // ADMIN_PASSWORD and ADMIN_TOTP_SECRET are Worker Secrets (see .dev.vars.example). No vars live here.
@@ -23,15 +17,15 @@
     {
       "binding": "DB",
       "database_name": "msghub",
-      "migrations_dir": "migrations"
-    }
+      "migrations_dir": "migrations",
+    },
   ],
   "queues": {
     "producers": [
       {
         "binding": "DELIVERY_QUEUE",
-        "queue": "msghub-delivery"
-      }
+        "queue": "msghub-delivery",
+      },
     ],
     "consumers": [
       {
@@ -40,25 +34,23 @@
         "max_batch_timeout": 1,
         "max_retries": 5,
         "retry_delay": 30,
-        "max_concurrency": 2
-      }
-    ]
+        "max_concurrency": 2,
+      },
+    ],
   },
   "triggers": {
-    "crons": [
-      "*/5 * * * *"
-    ]
+    "crons": ["*/5 * * * *"],
   },
   "observability": {
     "enabled": true,
     "logs": {
       "enabled": true,
-      "invocation_logs": false
+      "invocation_logs": false,
     },
     "traces": {
       "enabled": true,
-      "head_sampling_rate": 0.01
-    }
+      "head_sampling_rate": 0.01,
+    },
   },
   // No workers.dev or preview URLs: bind a custom domain under Worker -> Settings -> Domains & Routes.
   "workers_dev": false,
@@ -67,16 +59,14 @@
     "bindings": [
       {
         "name": "CLIENTS",
-        "class_name": "ClientHub"
-      }
-    ]
+        "class_name": "ClientHub",
+      },
+    ],
   },
   "migrations": [
     {
       "tag": "v1-client-hub",
-      "new_sqlite_classes": [
-        "ClientHub"
-      ]
-    }
-  ]
+      "new_sqlite_classes": ["ClientHub"],
+    },
+  ],
 }

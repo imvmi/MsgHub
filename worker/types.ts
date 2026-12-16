@@ -7,8 +7,25 @@ export type AppEnv = Cloudflare.Env & {
   ADMIN_USERNAME?: string;
 };
 
-export const channelTypes = ['none', 'bark', 'discord', 'telegram', 'corp', 'ding', 'lark', 'custom', 'group', 'test', 'email', 'lark_app', 'corp_app', 'one_bot', 'tencent_alarm', 'client'] as const;
-export type ChannelType = typeof channelTypes[number];
+export const channelTypes = [
+  'none',
+  'bark',
+  'discord',
+  'telegram',
+  'corp',
+  'ding',
+  'lark',
+  'custom',
+  'group',
+  'test',
+  'email',
+  'lark_app',
+  'corp_app',
+  'one_bot',
+  'tencent_alarm',
+  'client',
+] as const;
+export type ChannelType = (typeof channelTypes)[number];
 export interface ChannelConfig {
   url?: string;
   secret?: string;
@@ -69,4 +86,6 @@ export interface DeliveryRow {
   error: string | null;
   updated_at: number;
 }
-export interface QueueJob { deliveryId: string }
+export interface QueueJob {
+  deliveryId: string;
+}
