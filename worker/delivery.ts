@@ -9,7 +9,7 @@ const MAX_ATTEMPTS = 4;
 const LEASE_SECONDS = 60;
 export const nowSeconds = () => Math.floor(Date.now() / 1000);
 
-export async function refreshMessageStatus(env: AppEnv, id: string): Promise<void> {
+async function refreshMessageStatus(env: AppEnv, id: string): Promise<void> {
   // Calculate inside one SQL statement: concurrent completions cannot overwrite
   // a newer aggregate with a previously-read, stale snapshot.
   await env.DB.prepare(

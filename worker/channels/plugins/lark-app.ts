@@ -5,7 +5,7 @@ import { byteLimit, providerRequest } from '../http';
 import { requireEnv, type ChannelPlugin } from '../plugin';
 import { withProviderToken } from '../provider-token';
 
-export function larkTarget(raw: string) {
+function larkTarget(raw: string) {
   const match = /^(open_id|user_id|union_id|email|chat_id):([^\s:]{1,256})$/.exec(raw);
   if (!match)
     throw new DeliveryError('飞书接收人需为 open_id/user_id/union_id/email/chat_id:对应值');

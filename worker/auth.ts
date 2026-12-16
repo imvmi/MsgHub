@@ -4,7 +4,7 @@ import { bearer, equalToken, hashToken } from './security';
 import { totpCode, verifyTotp } from './totp';
 import type { AppEnv } from './types';
 
-export const SESSION_COOKIE = 'mp_session';
+const SESSION_COOKIE = 'mp_session';
 const now = () => Math.floor(Date.now() / 1000);
 export function configured(env: AppEnv): void {
   if (!env.ADMIN_PASSWORD) {

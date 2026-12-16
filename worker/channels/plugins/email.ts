@@ -4,7 +4,7 @@ import { field } from '../../input';
 import { escapeHtml, providerRequest } from '../http';
 import type { ChannelPlugin } from '../plugin';
 
-export function mailAddresses(raw: string): string[] {
+function mailAddresses(raw: string): string[] {
   const list = raw.split(/[|;,]/).map((v) => v.trim());
   if (
     !list.length ||

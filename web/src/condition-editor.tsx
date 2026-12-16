@@ -17,7 +17,7 @@ interface AssignmentDraft {
   field: string;
   value: string;
 }
-export interface ConditionRuleDraft {
+interface ConditionRuleDraft {
   id: string;
   match: 'all' | 'any';
   when: ConditionDraft[];

@@ -37,7 +37,7 @@ interface WebhookConditionRule {
 const constructFields = ['title', 'description', 'content', 'url'] as const;
 type ConstructField = (typeof constructFields)[number];
 type ConstructRule = Partial<Record<ConstructField, string>> & { $version?: 2 };
-export interface WebhookRules {
+interface WebhookRules {
   extract: Record<string, string>;
   condition: WebhookConditionRule[];
   construct: ConstructRule;

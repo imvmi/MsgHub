@@ -3,7 +3,7 @@ import { safeEndpoint } from '../../security';
 import { byteLimit, providerRequest } from '../http';
 import type { ChannelPlugin } from '../plugin';
 
-export function oneBotTarget(raw: string) {
+function oneBotTarget(raw: string) {
   const m = /^(?:(user|group)_)?([1-9]\d{0,15})$/.exec(raw);
   if (!m || !Number.isSafeInteger(Number(m[2])))
     throw new DeliveryError('OneBot 接收人需为 QQ 号、user_QQ号 或 group_群号');

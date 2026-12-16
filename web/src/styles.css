@@ -927,19 +927,7 @@ summary {
   font-size: 20px;
   font-weight: 650;
 }
-.logo-bark {
-  background: #fff4e6;
-  color: #b58a35;
-}
-.logo-discord {
-  background: #ededff;
-  color: #756bc5;
-}
-.logo-telegram,
-.logo-lark {
-  background: #eaf5fc;
-  color: #4b8ea6;
-}
+
 .channel-card h2 {
   font-size: 17px;
   overflow-wrap: anywhere;
@@ -995,54 +983,7 @@ summary {
   grid-template-columns: 1.15fr 1fr;
   background: #fff;
 }
-.login-story {
-  padding: 45px 65px;
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  background: #eef4eb;
-  min-height: 100vh;
-  border-right: 1px solid #e5eddf;
-}
-.login-story .eyebrow {
-  font-size: 12px;
-  letter-spacing: 3px;
-}
-.login-story h1 {
-  font-size: 46px;
-  line-height: 1.65;
-  color: #284e37;
-  letter-spacing: -1px;
-}
-.login-story h1 em {
-  font-style: normal;
-  color: #779773;
-}
-.login-story p {
-  font-size: 13px;
-  color: #81957f;
-  margin-top: 25px;
-  line-height: 2.2;
-}
-.login-story > small {
-  color: #98a994;
-  font-size: 10px;
-  letter-spacing: 1px;
-}
-.channel-chips {
-  display: flex;
-  gap: 9px;
-  flex-wrap: wrap;
-  margin-top: 35px;
-}
-.channel-chips span {
-  background: #f8faf5;
-  border: 1px solid #dde7d5;
-  color: #899a7c;
-  font-size: 10px;
-  padding: 7px 10px;
-  border-radius: 6px;
-}
+
 .login-form {
   max-width: 440px;
   width: 100%;
@@ -1064,22 +1005,7 @@ summary {
   margin-top: 8px;
   justify-content: space-between;
 }
-.login-form .footnote {
-  margin-top: 23px;
-  color: #a8b0a4;
-  font-size: 10px;
-  line-height: 1.9;
-}
-.login-icon {
-  width: 40px;
-  height: 40px;
-  display: grid;
-  place-items: center;
-  border: 1px solid #e1e9dc;
-  background: #f6f9f3;
-  color: #6b8c69;
-  border-radius: 10px;
-}
+
 .loading {
   padding: 30vh 25px;
   text-align: center;
@@ -1138,12 +1064,7 @@ summary {
     padding-left: 17px;
     padding-right: 17px;
   }
-  .login-story {
-    padding: 40px;
-  }
-  .login-story h1 {
-    font-size: 36px;
-  }
+
   .login-form {
     padding: 30px;
   }

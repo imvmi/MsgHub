@@ -5,7 +5,7 @@ import { byteLimit, escapeHtml, providerRequest } from '../http';
 import { requireEnv, type ChannelPlugin } from '../plugin';
 import { withProviderToken } from '../provider-token';
 
-export function corpTarget(raw: string) {
+function corpTarget(raw: string) {
   if (!raw || raw.length > 1024 || !/^(@all|[a-zA-Z0-9_@.-]+(?:\|[a-zA-Z0-9_@.-]+)*)$/.test(raw))
     throw new DeliveryError('企业微信接收人需为 UserID，多个用 | 分隔，或 @all');
   return raw;

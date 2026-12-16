@@ -1,13 +1,13 @@
 import { DeliveryError } from '../errors';
 import { hashToken } from '../security';
 import type { AppEnv } from '../types';
-export interface ProviderToken {
+interface ProviderToken {
   value: string;
   stored: string;
   key: string;
 }
 const now = () => Math.floor(Date.now() / 1000);
-export async function cachedToken(
+async function cachedToken(
   env: AppEnv,
   identity: string[],
   refresh: () => Promise<{ token: unknown; expires: unknown }>,
@@ -63,7 +63,7 @@ export async function cachedToken(
   } while (Date.now() < deadline);
   throw new DeliveryError('访问令牌正在刷新，请稍后重试', true, 5);
 }
-export async function invalidateToken(env: AppEnv, token: ProviderToken) {
+async function invalidateToken(env: AppEnv, token: ProviderToken) {
   await env.DB.prepare(
     'UPDATE provider_tokens SET expires_at=0 WHERE cache_key=? AND token_value=?',
   )

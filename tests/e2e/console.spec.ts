@@ -44,7 +44,6 @@ test('browser console: login, channel, async message, safe Markdown, shares and 
   await expect(page.getByRole('heading', { name: '星驿', exact: true })).toBeVisible();
   await expect(page.locator('.login-mark svg')).toBeVisible();
   await expect(page.getByText('Telegram', { exact: true })).toHaveCount(0);
-  await expect(page.getByText('MsgPusher on Cloudflare Workers', { exact: true })).toHaveCount(0);
   await expect(page.getByText(/登录会话有效期/)).toHaveCount(0);
   await expect(page.getByRole('button', { name: '管理员密码登录' })).toHaveCount(0);
   await page.screenshot({ path: 'test-results/login-desktop.png', fullPage: true });

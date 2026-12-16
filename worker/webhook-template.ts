@@ -6,7 +6,7 @@ type Leaf =
   | { kind: 'item'; path: string[] }
   | { kind: 'index'; oneBased: boolean };
 export type TemplateNode = Leaf | { kind: 'each'; name: string; body: Leaf[]; empty: Leaf[] };
-export interface TemplateBudget {
+interface TemplateBudget {
   iterations: number;
 }
 const identifier = /^[a-zA-Z][a-zA-Z0-9_]*$/;

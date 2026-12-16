@@ -6,7 +6,7 @@ const rounds = 100000;
 const schemeName = 'pbkdf2-sha256-v2';
 const bytes = (value: string) => Uint8Array.from(atob(value), (c) => c.charCodeAt(0));
 const base64 = (value: Uint8Array) => btoa(String.fromCharCode(...value));
-export function validatePassword(password: string): void {
+function validatePassword(password: string): void {
   if (Array.from(password).length < 8 || new TextEncoder().encode(password).byteLength > 1024)
     throw new ApiError('密码至少 8 个字符，最多 1024 字节');
 }

@@ -3,7 +3,7 @@ import { safeEndpoint } from '../security';
 import type { AppEnv, Channel, ChannelConfig, PushPayload } from '../types';
 import { requestJson, type Json } from './http';
 
-export interface SendContext {
+interface SendContext {
   env?: AppEnv;
   deliveryId?: string;
   messageId?: string;
