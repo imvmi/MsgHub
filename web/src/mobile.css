@@ -45,9 +45,6 @@
     min-height: 44px;
     font-size: 18px;
   }
-  .workspace-label {
-    display: none;
-  }
   .sidebar nav {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -86,12 +83,9 @@
     margin: 0;
     width: 100%;
   }
-  .topbar {
-    display: none;
-  }
   .content {
     min-height: 0;
-    padding: 24px max(16px, env(safe-area-inset-right)) 24px max(16px, env(safe-area-inset-left));
+    padding: 16px max(12px, env(safe-area-inset-right)) 24px max(12px, env(safe-area-inset-left));
   }
   h1 {
     font-size: 20px;
@@ -101,10 +95,11 @@
     margin-bottom: 10px;
   }
   .page-heading {
-    align-items: flex-start;
+    align-items: center;
     flex-wrap: wrap;
-    gap: 16px;
-    margin-bottom: 24px;
+    gap: 12px;
+    margin-bottom: 12px;
+    min-height: 0;
   }
   .page-heading > div {
     min-width: 0;
@@ -117,42 +112,47 @@
   }
   .stats {
     grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 8px;
-    margin-bottom: 16px;
+    gap: 6px;
+    margin-bottom: 12px;
   }
   .stats > div {
     min-width: 0;
-    padding: 10px 12px;
+    padding: 8px 10px;
+  }
+  .stats span {
+    font-size: 12px;
   }
   .stats strong {
-    font-size: 20px;
-    margin: 8px 0 0;
+    font-size: 18px;
+    margin: 4px 0 0;
     overflow-wrap: anywhere;
   }
   .panel-heading {
-    padding: 16px;
-    gap: 12px;
+    padding: 4px 12px;
+    gap: 8px;
     flex-wrap: wrap;
   }
   .panel-actions {
     margin-left: auto;
   }
   .toolbar {
-    padding: 12px;
-    gap: 10px;
-    flex-wrap: wrap;
+    padding: 8px 12px;
+    gap: 8px;
+    flex-wrap: nowrap;
   }
   .search,
   .toolbar select {
     max-width: none;
   }
   .search {
-    flex: 1 1 220px;
+    flex: 1 1 auto;
     min-width: 0;
   }
   .toolbar select {
-    flex: 1 1 140px;
-    width: auto;
+    flex: 0 0 104px;
+    width: 104px;
+    padding-left: 8px;
+    padding-right: 4px;
   }
   .search button {
     top: 0;
@@ -176,8 +176,8 @@
   .responsive-table tbody tr {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
-    gap: 10px;
-    padding: 16px;
+    gap: 4px;
+    padding: 10px 12px;
     border-top: 1px solid var(--line);
   }
   .responsive-table tbody td {
@@ -189,14 +189,13 @@
     white-space: normal;
   }
   .responsive-table .record-title {
-    font-size: 15px;
-    padding-bottom: 4px;
+    font-size: 14px;
   }
   .responsive-table td[data-label] {
     display: flex;
     align-items: baseline;
-    justify-content: space-between;
-    gap: 16px;
+    justify-content: flex-start;
+    gap: 8px;
     font-size: 12px;
   }
   .responsive-table td[data-label]::before {
@@ -208,22 +207,47 @@
   .responsive-table .channel-tag {
     white-space: normal;
     overflow-wrap: anywhere;
-    text-align: right;
-    max-width: 70%;
+    font-size: 12px;
+  }
+  /* Status sits beside the title, so each record reads as a compact list row. */
+  .webhooks-table tbody tr,
+  .users-table tbody tr {
+    grid-template-columns: minmax(0, 1fr) auto;
+    column-gap: 8px;
+  }
+  .webhooks-table td,
+  .users-table td {
+    grid-column: 1 / -1;
+  }
+  .webhooks-table td.record-title,
+  .users-table td.record-title {
+    grid-column: 1;
+    grid-row: 1;
+  }
+  .webhooks-table td[data-label='状态'],
+  .users-table td[data-label='状态'] {
+    grid-column: 2;
+    grid-row: 1;
+    align-self: start;
+  }
+  .webhooks-table td[data-label='状态']::before,
+  .users-table td[data-label='状态']::before {
+    content: none;
+  }
+  .responsive-table .id-preview {
     font-size: 12px;
   }
   .responsive-table .badge {
     font-size: 12px;
   }
-  .responsive-table .id-preview {
-    font-size: 12px;
-  }
   .responsive-table .row-actions {
     display: flex;
     flex-wrap: wrap;
-    gap: 4px 12px;
-    padding-top: 8px;
-    border-top: 1px solid var(--line);
+    gap: 0 4px;
+    margin: 0 -8px -6px;
+  }
+  .responsive-table .row-actions > span {
+    padding: 0 8px 6px;
   }
   .row-actions button {
     margin: 0;
@@ -231,24 +255,60 @@
   }
   .message-link {
     width: 100%;
-    font-size: 15px;
+    font-size: 14px;
     overflow-wrap: anywhere;
   }
+  /* One compact row per message: title and status, then channel and time. */
   .messages-table tbody tr {
-    grid-template-columns: 44px minmax(0, 1fr);
-    gap: 10px 8px;
-  }
-  .messages-table td {
-    grid-column: 1 / -1;
+    grid-template-columns: 32px minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 2px 8px;
+    padding: 8px 12px 8px 4px;
   }
   .messages-table td.selection-cell {
     grid-column: 1;
-    grid-row: 1;
+    grid-row: 1 / span 2;
     width: auto !important;
   }
   .messages-table td.record-title {
     grid-column: 2;
     grid-row: 1;
+  }
+  .messages-table td[data-label='状态'] {
+    grid-column: 3;
+    grid-row: 1;
+  }
+  .messages-table td[data-label='推送渠道'] {
+    grid-column: 2;
+    grid-row: 2;
+  }
+  .messages-table td[data-label='发送时间'] {
+    grid-column: 3;
+    grid-row: 2;
+    justify-content: flex-end;
+  }
+  .messages-table td[data-label]::before {
+    content: none;
+  }
+  .messages-table .message-link {
+    min-height: 0;
+    min-width: 0;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    line-height: 1.4;
+  }
+  .messages-table .channel-tag {
+    text-align: left;
+    max-width: none;
+    color: var(--muted);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .messages-table .badge {
+    padding: 2px 6px;
   }
   .messages-table thead {
     position: static;
@@ -272,13 +332,13 @@
   .messages-table th.selection-cell {
     display: block;
     width: 100% !important;
-    padding: 4px 16px !important;
+    padding: 0 4px !important;
   }
   .selection-control {
-    min-height: 44px;
-    min-width: 44px;
+    min-height: 40px;
+    min-width: 32px;
     justify-content: flex-start;
-    gap: 12px;
+    gap: 8px;
   }
   td .selection-control {
     justify-content: center;
@@ -295,11 +355,11 @@
     flex-shrink: 0;
   }
   .pagination {
-    padding: 14px 12px;
+    padding: 8px 12px;
     flex-direction: column;
     align-items: stretch;
     font-size: 12px;
-    gap: 12px;
+    gap: 6px;
   }
   .pagination > div {
     justify-content: space-between;
@@ -321,29 +381,30 @@
   .pagination-pages {
     justify-content: center;
   }
-  .tip {
-    display: grid;
-    grid-template-columns: 23px minmax(0, 1fr);
-    padding: 15px;
-    gap: 8px 12px;
-  }
-  .tip p {
-    min-width: 0;
-    font-size: 12px;
-  }
-  .tip a {
-    grid-column: 2;
-    margin-left: 0;
-    display: inline-flex;
-    align-items: center;
-    min-height: 44px;
-    font-size: 12px;
-  }
+
   .channel-grid {
     grid-template-columns: minmax(0, 1fr);
+    gap: 8px;
   }
   .channel-card {
-    padding: 20px;
+    padding: 12px 12px 4px;
+  }
+  .channel-card-top {
+    top: 10px;
+    right: 10px;
+  }
+  .channel-card p {
+    margin-top: 2px;
+  }
+  .channel-card-footer {
+    margin-top: 0;
+    padding-top: 0;
+    border-top: 0;
+    margin-left: -8px;
+  }
+  .channel-card-footer button {
+    min-width: 40px;
+    padding: 0 8px;
   }
   .channel-card-footer {
     flex-wrap: wrap;
@@ -544,20 +605,7 @@
   .guide-tip {
     overflow-wrap: anywhere;
   }
-  .guide-steps a {
-    display: inline-flex;
-    align-items: center;
-    min-height: 44px;
-  }
-  footer {
-    padding: 20px max(16px, env(safe-area-inset-right)) max(20px, env(safe-area-inset-bottom))
-      max(16px, env(safe-area-inset-left));
-    font-size: 12px;
-    flex-wrap: wrap;
-  }
-  footer span {
-    display: none;
-  }
+
   .login {
     min-height: 100dvh;
     padding: max(16px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right))

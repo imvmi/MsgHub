@@ -190,7 +190,7 @@ export function Users({ current, notify }: { current: Account; notify: (s: strin
               aria-label="搜索用户"
               value={q}
               onChange={(e) => setQ(e.target.value)}
-              placeholder="搜索用户名或显示名称…"
+              placeholder="搜索用户"
             />
             <button>搜索</button>
           </form>

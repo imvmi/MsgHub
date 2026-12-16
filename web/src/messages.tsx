@@ -441,7 +441,7 @@ export function Messages({ notify }: { notify: (s: string) => void }) {
               aria-label="搜索消息"
               value={q}
               onChange={(e) => setQ(e.target.value)}
-              placeholder="搜索标题或消息内容…"
+              placeholder="搜索消息"
             />
             <button type="submit">搜索</button>
           </form>
