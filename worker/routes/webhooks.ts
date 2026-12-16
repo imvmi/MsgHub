@@ -8,6 +8,7 @@ import { field, parseInput, pushInput, record } from '../input';
 import { hashToken } from '../security';
 import { constructMessage, validateRules } from '../webhook';
 import { type AppEnv } from '../types';
+import type { Envelope, Webhook } from '../../shared/api';
 
 export const webhookRoutes = new Hono<{ Bindings: AppEnv }>();
 for (const path of ['/webhook/:id', '/webhook/:id/*'])
@@ -31,8 +32,8 @@ webhookRoutes.get('/webhook', async (c) => {
     'SELECT id,name,channel,enabled,auth_required,extract_rule,condition_rule,construct_rule,created_at,updated_at FROM webhooks WHERE owner_id=? ORDER BY created_at DESC',
   )
     .bind(ownerId(c.env))
-    .all();
-  return c.json({ success: true, data: rows.results });
+    .all<Webhook>();
+  return c.json({ success: true, data: rows.results } satisfies Envelope<Webhook[]>);
 });
 webhookRoutes.post('/webhook', async (c) => {
   const body = await parseInput(c.req.raw),

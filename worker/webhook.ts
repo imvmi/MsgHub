@@ -1,3 +1,4 @@
+import { conditionOperators, type ConditionOperator } from '../shared/api';
 import { ApiError } from './errors';
 import { field, record } from './input';
 import {
@@ -21,21 +22,6 @@ export interface WebhookRow {
   created_at: number;
   updated_at: number;
 }
-type ConditionOperator =
-  | 'eq'
-  | 'ne'
-  | 'in'
-  | 'not_in'
-  | 'contains'
-  | 'not_contains'
-  | 'starts_with'
-  | 'ends_with'
-  | 'is_empty'
-  | 'not_empty'
-  | 'gt'
-  | 'gte'
-  | 'lt'
-  | 'lte';
 interface WebhookCondition {
   field: string;
   op: ConditionOperator;
@@ -65,22 +51,7 @@ const outputLimits: Record<ConstructField, number> = {
 };
 
 const variablePattern = /\$([a-zA-Z][a-zA-Z0-9_]*)|\{\{([a-zA-Z][a-zA-Z0-9_]*)\}\}/g;
-const operators = new Set<ConditionOperator>([
-  'eq',
-  'ne',
-  'in',
-  'not_in',
-  'contains',
-  'not_contains',
-  'starts_with',
-  'ends_with',
-  'is_empty',
-  'not_empty',
-  'gt',
-  'gte',
-  'lt',
-  'lte',
-]);
+const operators = new Set<string>(conditionOperators);
 const valueOperators = new Set<ConditionOperator>([
   'eq',
   'ne',
@@ -155,7 +126,7 @@ function validateConditions(
         fieldName = variableName(condition.field, conditionLabel + ' field ');
       if (!Object.hasOwn(extract, fieldName))
         throw new ApiError(`${conditionLabel}引用了未定义的变量：${fieldName}`);
-      if (typeof condition.op !== 'string' || !operators.has(condition.op as ConditionOperator))
+      if (typeof condition.op !== 'string' || !operators.has(condition.op))
         throw new ApiError(`${conditionLabel}使用了不支持的操作符`);
       const op = condition.op as ConditionOperator;
       for (const key of Object.keys(condition))

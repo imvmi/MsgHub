@@ -4,6 +4,7 @@ import { ApiError } from '../errors';
 import { ownerId } from '../identity';
 import { field, parseInput } from '../input';
 import { type AppEnv } from '../types';
+import type { Envelope, Settings } from '../../shared/api';
 
 export const settingsRoutes = new Hono<{ Bindings: AppEnv }>();
 
@@ -19,7 +20,7 @@ settingsRoutes.get('/settings', async (c) => {
       retention_days: row?.retention_days ?? 0,
       default_channel: row?.default_channel || 'none',
     },
-  });
+  } satisfies Envelope<Settings>);
 });
 // Accepts retention_days and/or default_channel; omitted fields keep their current value.
 settingsRoutes.put('/settings', async (c) => {

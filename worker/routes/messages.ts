@@ -7,6 +7,7 @@ import { parseInput, pushInput } from '../input';
 import { hashToken } from '../security';
 import { idempotencyKey, submit } from '../submit';
 import { type AppEnv, type MessageRow } from '../types';
+import type { Envelope, MessageDetail, MessageSummary } from '../../shared/api';
 
 export const messageRoutes = new Hono<{ Bindings: AppEnv }>();
 for (const path of ['/message/:id', '/message/:id/*'])
@@ -75,13 +76,18 @@ messageRoutes.get('/message', async (c) => {
     params.push(c.req.query('channel')!);
   }
   const where = clauses.length ? ` WHERE ${clauses.join(' AND ')}` : '';
-  const [rows, total] = await c.env.DB.batch<Record<string, unknown>>([
+  const [rows, total] = await c.env.DB.batch<MessageSummary & { n: number }>([
     c.env.DB.prepare(
       `SELECT id,channel,status,async,created_at,json_extract(payload,'$.title') AS title FROM messages${where} ORDER BY created_at DESC,id DESC LIMIT 20 OFFSET ?`,
     ).bind(...params, page * 20),
     c.env.DB.prepare(`SELECT COUNT(*) AS n FROM messages${where}`).bind(...params),
   ]);
-  return c.json({ success: true, data: rows?.results, total: total?.results[0]?.n ?? 0, page });
+  return c.json({
+    success: true,
+    data: rows?.results ?? [],
+    total: total?.results[0]?.n ?? 0,
+    page,
+  } satisfies Envelope<MessageSummary[]>);
 });
 messageRoutes.delete('/message', async (c) => {
   const body = await parseInput(c.req.raw);
@@ -182,9 +188,9 @@ messageRoutes.get('/message/:id', async (c) => {
     'SELECT id,channel_name,target,status,attempts,error,updated_at FROM deliveries WHERE message_id = ?',
   )
     .bind(row.id)
-    .all();
+    .all<MessageDetail['deliveries'][number]>();
   return c.json({
     success: true,
     data: { ...row, payload: JSON.parse(row.payload), deliveries: deliveries.results },
-  });
+  } satisfies Envelope<MessageDetail>);
 });

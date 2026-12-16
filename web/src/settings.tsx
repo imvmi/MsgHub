@@ -1,12 +1,7 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import { AccountSettings } from './account';
-import { api, type Channel } from './api';
+import { api, type Channel, type Settings as Preferences } from './api';
 import { ErrorNotice } from './ui';
-
-interface Preferences {
-  retention_days: number;
-  default_channel: string;
-}
 
 function DefaultChannel({ notify }: { notify: (s: string) => void }) {
   const [value, setValue] = useState('none'),

@@ -1,5 +1,5 @@
 import { useEffect, useState, type FormEvent } from 'react';
-import { api, type Channel, type Hook } from './api';
+import { api, type Channel, type Webhook } from './api';
 import { Empty, ErrorNotice, HelpTip, Icon, Modal } from './ui';
 import {
   ConditionEditor,
@@ -120,7 +120,7 @@ function HookEditor({
   onClose,
   onSave,
 }: {
-  hook: Hook | null;
+  hook: Webhook | null;
   channels: Channel[];
   onClose: () => void;
   onSave: (result?: Credential) => void;
@@ -300,16 +300,16 @@ function HookEditor({
   );
 }
 export function Webhooks({ notify }: { notify: (s: string) => void }) {
-  const [items, setItems] = useState<Hook[]>([]),
+  const [items, setItems] = useState<Webhook[]>([]),
     [channels, setChannels] = useState<Channel[]>([]),
-    [editing, setEditing] = useState<Hook | null | undefined>(undefined),
+    [editing, setEditing] = useState<Webhook | null | undefined>(undefined),
     [credential, setCredential] = useState<Credential>(),
     [error, setError] = useState(''),
     [busy, setBusy] = useState('');
   async function load() {
     try {
       const [hooks, list] = await Promise.all([
-        api<Hook[]>('/webhook'),
+        api<Webhook[]>('/webhook'),
         api<Channel[]>('/channel'),
       ]);
       setItems(hooks.data);
@@ -321,7 +321,7 @@ export function Webhooks({ notify }: { notify: (s: string) => void }) {
   useEffect(() => {
     void load();
   }, []);
-  async function action(hook: Hook, kind: string) {
+  async function action(hook: Webhook, kind: string) {
     setBusy(hook.id);
     setError('');
     try {

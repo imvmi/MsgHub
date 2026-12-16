@@ -1,20 +1,6 @@
+import type { ConditionOperator } from './api';
 import { Icon } from './ui';
 
-type ConditionOperator =
-  | 'eq'
-  | 'ne'
-  | 'in'
-  | 'not_in'
-  | 'contains'
-  | 'not_contains'
-  | 'starts_with'
-  | 'ends_with'
-  | 'is_empty'
-  | 'not_empty'
-  | 'gt'
-  | 'gte'
-  | 'lt'
-  | 'lte';
 type ValueMode = 'literal' | 'variable';
 
 interface ConditionDraft {

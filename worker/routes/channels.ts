@@ -12,6 +12,7 @@ import { defaultChannel, ownerId } from '../identity';
 import { field, parseInput, record } from '../input';
 import { hashToken } from '../security';
 import { type AppEnv, type ChannelRow } from '../types';
+import type { ChannelSummary, Envelope } from '../../shared/api';
 
 export const channelRoutes = new Hono<{ Bindings: AppEnv }>();
 
@@ -29,7 +30,7 @@ channelRoutes.get('/channel', async (c) => {
   return c.json({
     success: true,
     data: rows.results.map(({ token_hash, ...row }) => ({ ...row, has_token: !!token_hash })),
-  });
+  } satisfies Envelope<ChannelSummary[]>);
 });
 
 channelRoutes.put('/channel', async (c) => {

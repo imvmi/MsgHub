@@ -1,14 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
-import { api } from './api';
+import { api, type Payload } from './api';
 import { ErrorNotice, Markdown } from './ui';
 
-interface Preview {
-  title: string;
-  description: string;
-  content: string;
-  url: string;
-  render_mode: string;
-}
 export function WebhookPreview({
   extract,
   construct,
@@ -19,7 +12,7 @@ export function WebhookPreview({
   condition: string;
 }) {
   const [input, setInput] = useState(''),
-    [result, setResult] = useState<Preview>(),
+    [result, setResult] = useState<Payload>(),
     [error, setError] = useState(''),
     [busy, setBusy] = useState(false);
   const sequence = useRef(0);
@@ -54,7 +47,7 @@ export function WebhookPreview({
           throw new Error(`${label}必须为有效 JSON。`);
         }
       };
-      const response = await api<Preview>('/webhook-preview', 'POST', {
+      const response = await api<Payload>('/webhook-preview', 'POST', {
         extract_rule: parse(extract, '提取规则'),
         construct_rule: parse(construct, '消息构造规则'),
         condition_rule: JSON.parse(condition),

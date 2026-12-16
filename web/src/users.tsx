@@ -1,12 +1,8 @@
 import { useCallback, useEffect, useState, type FormEvent } from 'react';
-import { api, date, type Account } from './api';
+import { api, date, type Account, type UserSummary } from './api';
 import { Empty, ErrorNotice, Icon, Modal } from './ui';
 
-interface User extends Account {
-  enabled: boolean;
-  created_at: number;
-  updated_at: number;
-}
+type User = UserSummary;
 const roleLabel = (role: string) =>
   ({ owner: '超级管理员', admin: '管理员', user: '普通用户' })[role] || role;
 function Editor({

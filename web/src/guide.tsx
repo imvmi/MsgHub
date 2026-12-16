@@ -1,22 +1,17 @@
 import { useEffect, useState } from 'react';
-import { api, type Account, type Channel, type Hook } from './api';
+import { api, type Account, type Channel, type Profile, type Webhook } from './api';
 import { ErrorNotice } from './ui';
 import './guide.css';
 import { exampleEvent } from './webhook-example';
-
-interface GuideProfile {
-  push_path: string;
-  push_auth_required: boolean;
-}
 
 function shellQuote(value: string): string {
   return `'${value.replace(/'/g, "'\\''")}'`;
 }
 
 export function Guide({ account }: { account: Account }) {
-  const [profile, setProfile] = useState<GuideProfile>();
+  const [profile, setProfile] = useState<Profile>();
   const [channels, setChannels] = useState<Channel[]>([]);
-  const [hooks, setHooks] = useState<Hook[]>([]);
+  const [hooks, setHooks] = useState<Webhook[]>([]);
   const [selected, setSelected] = useState('none');
   const [selectedHook, setSelectedHook] = useState('');
   const [error, setError] = useState('');
@@ -25,9 +20,9 @@ export function Guide({ account }: { account: Account }) {
   useEffect(() => {
     let active = true;
     Promise.all([
-      api<GuideProfile>('/user/self'),
+      api<Profile>('/user/self'),
       api<Channel[]>('/channel'),
-      api<Hook[]>('/webhook'),
+      api<Webhook[]>('/webhook'),
     ])
       .then(([user, list, webhooks]) => {
         if (active) {

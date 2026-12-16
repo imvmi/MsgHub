@@ -5,6 +5,7 @@ import { activeUser, adminUsername, asActor, ownerId, type UserRow } from '../id
 import { hashPassword, verifyPassword } from '../passwords';
 import { hashToken } from '../security';
 import type { AppEnv } from '../types';
+import type { Envelope, Profile, UserSummary } from '../../shared/api';
 
 export const userRoutes = new Hono<{ Bindings: AppEnv }>();
 const now = () => Math.floor(Date.now() / 1000);
@@ -25,7 +26,7 @@ async function manageable(env: AppEnv, id: string) {
     throw new ApiError('不能管理自己、超级管理员或同级管理员', 403);
   return row;
 }
-function publicUser(env: AppEnv, row: UserRow) {
+function publicUser(env: AppEnv, row: UserRow): UserSummary {
   return {
     ...asActor(env, row),
     enabled: !!row.enabled,
@@ -44,7 +45,7 @@ userRoutes.get('/self', async (c) => {
       push_auth_required: !!row.push_auth_required,
       push_path: `/push/${encodeURIComponent(asActor(c.env, row).username)}`,
     },
-  });
+  } satisfies Envelope<Profile>);
 });
 userRoutes.put('/self', async (c) => {
   const row = await activeUser(c.env, ownerId(c.env)),
@@ -120,7 +121,7 @@ userRoutes.get('/', async (c) => {
     data: rows.results.map((r) => publicUser(c.env, r)),
     total: total?.n || 0,
     page,
-  });
+  } satisfies Envelope<UserSummary[]>);
 });
 userRoutes.post('/', async (c) => {
   const actor = admin(c.env),

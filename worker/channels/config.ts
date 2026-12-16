@@ -12,6 +12,7 @@ import {
   type ChannelRow,
   type ChannelType,
 } from '../types';
+import type { ChannelDetail } from '../../shared/api';
 
 export function channelName(value: string): string {
   if (!value || Array.from(value).length > 64) throw new ApiError('渠道名称需为 1–64 个字符');
@@ -180,7 +181,7 @@ export function validateConfig(type: string, value: unknown): ChannelConfig {
   return config;
 }
 
-export function publicChannel(channel: Channel) {
+export function publicChannel(channel: Channel): ChannelDetail {
   const { secret, url, ...config } = channel.config;
   return {
     name: channel.name,

@@ -1,12 +1,6 @@
 import { useEffect, useState, type FormEvent } from 'react';
-import { api, type Account } from './api';
+import { api, type Profile } from './api';
 import { ErrorNotice } from './ui';
-interface Profile extends Account {
-  has_password: boolean;
-  has_push_token: boolean;
-  push_auth_required: boolean;
-  push_path: string;
-}
 export function AccountSettings({
   notify,
   onLogout,
