@@ -12,6 +12,53 @@ import { Navigation } from './navigation';
 import './styles.css';
 import './mobile.css';
 
+function OtpInput({
+  value,
+  onChange,
+  disabled,
+}: {
+  value: string;
+  onChange: (value: string) => void;
+  disabled: boolean;
+}) {
+  const [focused, setFocused] = useState(false);
+  return (
+    <div className={`otp${focused ? ' focused' : ''}`}>
+      <input
+        required
+        autoFocus
+        aria-label="验证码"
+        inputMode="numeric"
+        autoComplete="one-time-code"
+        pattern="[0-9]{6}"
+        maxLength={6}
+        spellCheck={false}
+        disabled={disabled}
+        value={value}
+        onFocus={() => setFocused(true)}
+        onBlur={() => setFocused(false)}
+        onChange={(e) => onChange(e.target.value.replace(/\D/g, '').slice(0, 6))}
+      />
+      <div className="otp-cells" aria-hidden="true">
+        {Array.from({ length: 6 }, (_, i) => (
+          <span
+            key={i}
+            className={[
+              'otp-cell',
+              value[i] ? 'filled' : '',
+              focused && i === value.length ? 'active' : '',
+            ]
+              .filter(Boolean)
+              .join(' ')}
+          >
+            {value[i] || ''}
+          </span>
+        ))}
+      </div>
+    </div>
+  );
+}
+
 function Login({ onLogin }: { onLogin: () => void }) {
   const [username, setUsername] = useState(''),
     [password, setPassword] = useState(''),
@@ -54,21 +101,14 @@ function Login({ onLogin }: { onLogin: () => void }) {
         <h1 className="login-title">星驿</h1>
         {challenge ? (
           <form onSubmit={login}>
-            <p className="login-hint">请输入身份验证器中的 6 位验证码</p>
-            <label>
-              验证码
-              <input
-                required
-                autoFocus
-                inputMode="numeric"
-                autoComplete="one-time-code"
-                pattern="[0-9]{6}"
-                maxLength={6}
-                placeholder="000000"
-                value={totp}
-                onChange={(e) => setTotp(e.target.value.replace(/\D/g, '').slice(0, 6))}
-              />
-            </label>
+            <div className="otp-intro">
+              <h2>
+                <Icon name="lock" />
+                两步验证
+              </h2>
+              <p>请输入身份验证器中的 6 位验证码</p>
+            </div>
+            <OtpInput value={totp} onChange={setTotp} disabled={busy} />
             <ErrorNotice error={error} />
             <div className="login-actions">
               <button type="button" className="secondary" disabled={busy} onClick={back}>
