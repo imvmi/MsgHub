@@ -1,5 +1,6 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import { AccountSettings } from './account';
+import { Guide } from './guide';
 import { api, type Account, type Channel, type Settings as Preferences } from './api';
 import { ErrorNotice } from './ui';
 import { Users } from './users';
@@ -66,6 +67,7 @@ function DefaultChannel({ notify }: { notify: (s: string) => void }) {
 const tabs = [
   ['general', '常规'],
   ['users', '用户管理'],
+  ['guide', '指南'],
 ] as const;
 
 export function Settings({
@@ -112,6 +114,8 @@ export function Settings({
       >
         {active === 'users' ? (
           <Users current={account} notify={notify} />
+        ) : active === 'guide' ? (
+          <Guide account={account} />
         ) : (
           <GeneralSettings notify={notify} onLogout={onLogout} />
         )}
