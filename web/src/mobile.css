@@ -101,6 +101,9 @@
     margin-bottom: 12px;
     min-height: 0;
   }
+  .tabs {
+    margin-bottom: 12px;
+  }
   .page-heading > div {
     min-width: 0;
   }

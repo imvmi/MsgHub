@@ -202,7 +202,8 @@ test.describe('mobile workspace', () => {
       await editor.getByRole('button', { name: '关闭', exact: true }).click();
       await page.setViewportSize({ width, height: 844 });
 
-      await navigate(page, '用户管理');
+      await navigate(page, '设置');
+      await page.getByRole('tab', { name: '用户管理', exact: true }).click();
       await expect(page.getByRole('button', { name: '编辑 / 重置密码' })).toBeVisible();
       await fits(page, page.locator('.table-wrap'));
       await page.getByRole('button', { name: '编辑 / 重置密码' }).click();
