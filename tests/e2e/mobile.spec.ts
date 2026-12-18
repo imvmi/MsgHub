@@ -220,7 +220,10 @@ test.describe('mobile workspace', () => {
       await page.getByRole('dialog').getByRole('button', { name: '关闭', exact: true }).click();
 
       for (const name of ['渠道', '指南', '设置']) {
-        await navigate(page, name);
+        if (name === '指南') {
+          await navigate(page, '设置');
+          await page.getByRole('tab', { name: '指南', exact: true }).click();
+        } else await navigate(page, name);
         if (name === '渠道')
           await expect(page.getByRole('heading', { name: longName, exact: true })).toBeVisible();
         if (name === '指南')
@@ -251,8 +254,18 @@ test.describe('mobile workspace', () => {
     const bar = (await page.getByRole('navigation').boundingBox())!;
     const last = (await page.locator('.pagination').boundingBox())!;
     expect(last.y + last.height).toBeLessThanOrEqual(bar.y);
-    await navigate(page, '指南');
-    await expect(page.getByRole('heading', { name: '指南', exact: true })).toBeInViewport();
+    await expect(page.getByRole('navigation').getByRole('link')).toHaveText([
+      '消息',
+      '渠道',
+      '回调',
+      '设置',
+    ]);
+    await page.goto('/#guide');
+    await expect(page).toHaveURL(/#settings\/guide$/);
+    await expect(page.getByRole('tab', { name: '指南', exact: true })).toHaveAttribute(
+      'aria-selected',
+      'true',
+    );
     await page.goBack();
     await expect(page.getByRole('heading', { name: '消息', exact: true })).toBeVisible();
     await expect(

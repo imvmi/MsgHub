@@ -52,8 +52,12 @@ test('browser console: login, channel, async message, safe Markdown, shares and 
   expect(await page.evaluate(() => Object.keys(localStorage))).toEqual([]);
   expect(await page.evaluate(() => Object.keys(sessionStorage))).toEqual([]);
   expect((await context.cookies()).find((c) => c.name === 'mp_session')?.httpOnly).toBe(true);
-  await page.getByRole('link', { name: '指南', exact: true }).click();
-  await expect(page.getByRole('heading', { name: '指南', exact: true })).toBeVisible();
+  await page.getByRole('link', { name: '设置', exact: true }).click();
+  await page.getByRole('tab', { name: '指南', exact: true }).click();
+  await expect(page.getByRole('tab', { name: '指南', exact: true })).toHaveAttribute(
+    'aria-selected',
+    'true',
+  );
   await expect(page.locator('.guide-url').first()).toHaveText(
     new URL('/push/admin', page.url()).href,
   );
@@ -201,7 +205,8 @@ test('browser console: login, channel, async message, safe Markdown, shares and 
   await expect(page.getByLabel('规则 1 赋值 1 新值')).toHaveValue('收到：{{event}}');
   await page.getByRole('dialog').getByRole('button', { name: '关闭' }).click();
   await page.screenshot({ path: 'test-results/webhooks-desktop.png', fullPage: true });
-  await page.getByRole('link', { name: '指南', exact: true }).click();
+  await page.getByRole('link', { name: '设置', exact: true }).click();
+  await page.getByRole('tab', { name: '指南', exact: true }).click();
   await page.getByLabel('选择 Webhook').selectOption(path.split('/').pop()!);
   await expect(page.locator('.guide-hook-url')).toHaveText(path);
   await expect(page.locator('.guide-hook-code')).toContainText(
@@ -231,8 +236,12 @@ test('mobile navigation and layout remain usable', async ({ page }) => {
     true,
   );
   await page.screenshot({ path: 'test-results/messages-mobile.png', fullPage: true });
-  await page.getByRole('link', { name: '指南', exact: true }).click();
-  await expect(page.getByRole('heading', { name: '指南', exact: true })).toBeVisible();
+  await page.getByRole('link', { name: '设置', exact: true }).click();
+  await page.getByRole('tab', { name: '指南', exact: true }).click();
+  await expect(page.getByRole('tab', { name: '指南', exact: true })).toHaveAttribute(
+    'aria-selected',
+    'true',
+  );
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(
     true,
   );
@@ -376,7 +385,8 @@ test('administrator creates a user with a private workspace, resets password and
     await expect(member.getByRole('link', { name: '用户管理', exact: true })).toHaveCount(0);
     await expect(member.getByRole('tab', { name: '用户管理', exact: true })).toHaveCount(0);
     await expect(member.getByRole('heading', { name: '还没有消息', exact: true })).toBeVisible();
-    await member.getByRole('link', { name: '指南', exact: true }).click();
+    await member.getByRole('link', { name: '设置', exact: true }).click();
+    await member.getByRole('tab', { name: '指南', exact: true }).click();
     await expect(member.locator('.guide-url').first()).toHaveText(
       `http://localhost:8787/push/${username}`,
     );
@@ -570,7 +580,8 @@ test('owner manages optional push authentication entirely in settings', async ({
   await expect(page.getByRole('textbox', { name: /新推送 Token/ })).toHaveValue(
     'browser-configured-token',
   );
-  await page.getByRole('link', { name: '指南', exact: true }).click();
+  await page.getByRole('link', { name: '设置', exact: true }).click();
+  await page.getByRole('tab', { name: '指南', exact: true }).click();
   await expect(page.locator('.guide-code').first()).toContainText(
     'Authorization: Bearer <PUSH_TOKEN>',
   );
@@ -689,7 +700,8 @@ for (const width of [390, 1440])
       construct,
     );
     await page.getByRole('dialog').getByRole('button', { name: '关闭', exact: true }).click();
-    await page.getByRole('navigation').getByRole('link', { name: '指南', exact: true }).click();
+    await page.getByRole('link', { name: '设置', exact: true }).click();
+    await page.getByRole('tab', { name: '指南', exact: true }).click();
     await page.getByLabel('选择 Webhook').selectOption(url.split('/').pop()!);
     await expect(page.locator('.guide-hook-code')).toContainText('"items": [');
     await expect(page.locator('.guide-hook-code')).toContainText('"status": "示例status"');

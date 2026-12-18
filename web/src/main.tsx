@@ -6,7 +6,6 @@ import { Messages } from './messages';
 import { Channels } from './channels';
 import { Webhooks } from './webhooks';
 import { Settings } from './settings';
-import { Guide } from './guide';
 import { Navigation } from './navigation';
 import './styles.css';
 import './mobile.css';
@@ -210,8 +209,9 @@ function App() {
   }, [check]);
   useEffect(() => {
     const onHash = () => {
-      // Keep old links to the former standalone user management page working.
+      // Keep old links to the former standalone user management and guide pages working.
       if (location.hash === '#users') history.replaceState(null, '', '#settings/users');
+      if (location.hash === '#guide') history.replaceState(null, '', '#settings/guide');
       setView(location.hash.slice(1) || 'messages');
     };
     onHash();
@@ -229,7 +229,6 @@ function App() {
     ['messages', 'home', '消息'],
     ['channels', 'channel', '渠道'],
     ['webhooks', 'hook', '回调'],
-    ['guide', 'book', '指南'],
     ['settings', 'settings', '设置'],
   ];
   const [page, tab = ''] = view.split('/');
@@ -256,8 +255,6 @@ function App() {
             <Channels notify={setNotice} />
           ) : view === 'webhooks' ? (
             <Webhooks notify={setNotice} />
-          ) : view === 'guide' ? (
-            <Guide account={user} />
           ) : page === 'settings' ? (
             <Settings account={user} tab={tab} notify={setNotice} onLogout={() => setUser(null)} />
           ) : (

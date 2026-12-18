@@ -90,11 +90,6 @@ export function Guide({ account }: { account: Account }) {
 
   return (
     <div className="guide">
-      <div className="page-heading">
-        <div>
-          <h1>指南</h1>
-        </div>
-      </div>
       <ErrorNotice error={error} />
 
       <section className="panel guide-panel" id="api-example">
