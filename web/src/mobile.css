@@ -2,6 +2,7 @@
 @media (max-width: 1024px) {
   html {
     scroll-padding-top: 84px;
+    scroll-padding-bottom: 88px;
   }
   .workspace {
     display: block;
@@ -13,71 +14,73 @@
     width: 100%;
     padding: max(10px, env(safe-area-inset-top)) 16px 10px;
     padding-left: max(16px, env(safe-area-inset-left));
-    padding-right: max(16px, env(safe-area-inset-right));
-    flex-direction: column;
-    gap: 0;
-    max-height: 100dvh;
+    padding-right: max(12px, env(safe-area-inset-right));
     border-right: 0;
     border-bottom: 1px solid var(--line);
   }
   .sidebar-header {
     width: 100%;
-    flex-shrink: 0;
-  }
-  .navigation-toggle {
-    display: inline-flex;
-    padding: 8px;
-    border: 0;
-  }
-  .navigation-toggle span {
-    display: none;
-  }
-  .sidebar-menu {
-    display: none;
-    overflow-y: auto;
-    overscroll-behavior: contain;
-  }
-  .sidebar-menu.is-open {
-    display: flex;
-    margin-top: 12px;
   }
   .sidebar .brand {
     min-height: 44px;
     font-size: 18px;
   }
+  .header-logout {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+  }
+  .header-logout svg {
+    width: 20px;
+    height: 20px;
+  }
+  /* Bottom tab bar, like a native app. */
   .sidebar nav {
+    position: fixed;
+    z-index: 5;
+    left: 0;
+    right: 0;
+    bottom: 0;
     display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    width: 100%;
+    grid-auto-columns: minmax(0, 1fr);
+    grid-auto-flow: column;
     gap: 4px;
+    margin: 0;
+    padding: 6px max(8px, env(safe-area-inset-right)) max(6px, env(safe-area-inset-bottom))
+      max(8px, env(safe-area-inset-left));
+    background: rgba(255, 255, 255, 0.94);
+    backdrop-filter: saturate(180%) blur(16px);
+    -webkit-backdrop-filter: saturate(180%) blur(16px);
+    border-top: 1px solid var(--line);
     overflow: visible;
   }
   .sidebar nav a {
+    flex-direction: column;
     justify-content: center;
     min-width: 0;
-    min-height: 44px;
-    padding: 8px 4px;
-    gap: 6px;
-    font-size: 12px;
+    min-height: 52px;
+    padding: 6px 2px;
+    gap: 3px;
+    border-radius: 10px;
+    font-size: 11px;
+    line-height: 1.2;
     white-space: nowrap;
   }
   .sidebar nav a svg {
-    width: 16px;
+    width: 20px;
+    height: 20px;
     flex-shrink: 0;
   }
   .sidebar nav a i {
     display: none;
   }
+  .sidebar nav a:hover:not(.active) {
+    background: none;
+  }
   .sidebar-bottom {
-    margin: 12px 0 0;
-  }
-  .user {
-    padding: 10px 4px 0;
-    gap: 10px;
-  }
-  .user > span {
-    width: 29px;
-    height: 29px;
+    display: none;
   }
   .main-area {
     margin: 0;
@@ -85,7 +88,8 @@
   }
   .content {
     min-height: 0;
-    padding: 16px max(12px, env(safe-area-inset-right)) 24px max(12px, env(safe-area-inset-left));
+    padding: 16px max(12px, env(safe-area-inset-right)) calc(88px + env(safe-area-inset-bottom))
+      max(12px, env(safe-area-inset-left));
   }
   h1 {
     font-size: 20px;
@@ -651,10 +655,19 @@
 /* Small tablets and landscape phones retain useful columns without a sidebar. */
 @media (min-width: 600px) and (max-width: 1024px) {
   .content {
-    padding: 28px max(24px, env(safe-area-inset-right)) 24px max(24px, env(safe-area-inset-left));
+    padding: 28px max(24px, env(safe-area-inset-right)) calc(96px + env(safe-area-inset-bottom))
+      max(24px, env(safe-area-inset-left));
   }
   .sidebar nav {
-    grid-template-columns: repeat(6, minmax(0, 1fr));
+    left: 50%;
+    right: auto;
+    width: min(560px, 100%);
+    transform: translateX(-50%);
+    bottom: max(12px, env(safe-area-inset-bottom));
+    padding: 6px;
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    box-shadow: 0 8px 24px rgba(20, 20, 40, 0.08);
   }
   .stats {
     grid-template-columns: repeat(4, minmax(0, 1fr));

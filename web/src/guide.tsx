@@ -92,7 +92,7 @@ export function Guide({ account }: { account: Account }) {
     <div className="guide">
       <div className="page-heading">
         <div>
-          <h1>使用指南</h1>
+          <h1>指南</h1>
         </div>
       </div>
       <ErrorNotice error={error} />
@@ -346,7 +346,7 @@ export function Guide({ account }: { account: Account }) {
             </p>
             <p>
               状态码：1 等待发送、2 发送成功、3 发送失败、4
-              队列处理中。登录后可在“消息中心”查看详情；持有有效推送 Token 时可调用{' '}
+              队列处理中。登录后可在“消息”页查看详情；持有有效推送 Token 时可调用{' '}
               <code>GET /api/message/status/消息UUID</code> 查询。
             </p>
             <p>

@@ -376,7 +376,7 @@ export function Messages({ notify }: { notify: (s: string) => void }) {
     <>
       <div className="page-heading">
         <div>
-          <h1>消息中心</h1>
+          <h1>消息</h1>
         </div>
         <button className="primary" onClick={() => setCompose(true)}>
           <Icon name="plus" />
@@ -535,7 +535,7 @@ export function Messages({ notify }: { notify: (s: string) => void }) {
           <Empty title={query || status ? '没有匹配的消息' : '还没有消息'}>
             {query || status
               ? '试试调整搜索词或状态筛选。'
-              : '点击“发送消息”创建第一条通知，也可以先前往推送渠道完成配置。'}
+              : '点击“发送消息”创建第一条通知，也可以先前往“渠道”页完成配置。'}
           </Empty>
         )}
         <div className="pagination">

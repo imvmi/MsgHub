@@ -349,7 +349,7 @@ export function Webhooks({ notify }: { notify: (s: string) => void }) {
     <>
       <div className="page-heading">
         <div>
-          <h1>Webhook</h1>
+          <h1>回调</h1>
         </div>
         <button className="primary" onClick={() => setEditing(null)}>
           <Icon name="plus" />

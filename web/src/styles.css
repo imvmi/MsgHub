@@ -1111,14 +1111,8 @@ html {
   justify-content: space-between;
   gap: 12px;
 }
-.navigation-toggle {
+.header-logout {
   display: none;
-}
-.sidebar-menu {
-  display: flex;
-  flex-direction: column;
-  flex: 1;
-  min-height: 0;
 }
 .sidebar nav {
   overflow-y: auto;
