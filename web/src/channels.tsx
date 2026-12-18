@@ -482,7 +482,7 @@ export function Channels({ notify }: { notify: (s: string) => void }) {
           },
           crypto.randomUUID(),
         );
-        notify('测试消息已提交，请到消息中心查看结果。');
+        notify('测试消息已提交，请到“消息”页查看结果。');
       } else if (kind === 'delete') {
         if (!confirm(`删除渠道 ${name}？`)) return;
         await api(`/channel?name=${encodeURIComponent(name)}`, 'DELETE');
@@ -503,7 +503,7 @@ export function Channels({ notify }: { notify: (s: string) => void }) {
     <>
       <div className="page-heading">
         <div>
-          <h1>推送渠道</h1>
+          <h1>渠道</h1>
         </div>
         <button className="primary" onClick={() => setEditor('')}>
           <Icon name="plus" />

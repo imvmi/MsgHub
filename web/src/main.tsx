@@ -226,10 +226,10 @@ function App() {
   if (!ready) return <div className="loading">正在连接工作台…</div>;
   if (!user) return <Login onLogin={check} />;
   const nav = [
-    ['messages', 'home', '消息中心'],
-    ['channels', 'channel', '推送渠道'],
-    ['webhooks', 'hook', 'Webhook'],
-    ['guide', 'book', '使用指南'],
+    ['messages', 'home', '消息'],
+    ['channels', 'channel', '渠道'],
+    ['webhooks', 'hook', '回调'],
+    ['guide', 'book', '指南'],
     ['settings', 'settings', '设置'],
   ];
   const [page, tab = ''] = view.split('/');

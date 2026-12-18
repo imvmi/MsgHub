@@ -48,12 +48,12 @@ test('browser console: login, channel, async message, safe Markdown, shares and 
   await expect(page.getByRole('button', { name: '管理员密码登录' })).toHaveCount(0);
   await page.screenshot({ path: 'test-results/login-desktop.png', fullPage: true });
   await fillAdminLogin(page, true);
-  await expect(page.getByRole('heading', { name: '消息中心' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: '消息', exact: true })).toBeVisible();
   expect(await page.evaluate(() => Object.keys(localStorage))).toEqual([]);
   expect(await page.evaluate(() => Object.keys(sessionStorage))).toEqual([]);
   expect((await context.cookies()).find((c) => c.name === 'mp_session')?.httpOnly).toBe(true);
-  await page.getByRole('link', { name: '使用指南' }).click();
-  await expect(page.getByRole('heading', { name: '使用指南' })).toBeVisible();
+  await page.getByRole('link', { name: '指南', exact: true }).click();
+  await expect(page.getByRole('heading', { name: '指南', exact: true })).toBeVisible();
   await expect(page.locator('.guide-url').first()).toHaveText(
     new URL('/push/admin', page.url()).href,
   );
@@ -67,7 +67,7 @@ test('browser console: login, channel, async message, safe Markdown, shares and 
   await expect(page.locator('.guide-hook-code')).toContainText('curl --request POST');
   await page.screenshot({ path: 'test-results/guide-desktop.png', fullPage: true });
 
-  await page.getByRole('link', { name: '推送渠道', exact: true }).click();
+  await page.getByRole('link', { name: '渠道', exact: true }).click();
   await page.getByRole('button', { name: '添加渠道', exact: true }).click();
   await page.getByLabel('渠道名称').fill(name);
   await page.getByLabel('渠道类型').selectOption('none');
@@ -84,7 +84,7 @@ test('browser console: login, channel, async message, safe Markdown, shares and 
   await expect(card.getByText('已停用', { exact: true })).toBeVisible();
   await card.getByRole('button', { name: '启用', exact: true }).click();
   await expect(card.getByText('已启用', { exact: true })).toBeVisible();
-  await page.getByRole('link', { name: '消息中心', exact: true }).click();
+  await page.getByRole('link', { name: '消息', exact: true }).click();
   await page.getByRole('button', { name: '发送消息', exact: true }).first().click();
   await page.getByRole('combobox', { name: '推送渠道', exact: true }).selectOption(name);
   await page.getByLabel('标题', { exact: true }).fill(title);
@@ -150,7 +150,7 @@ test('browser console: login, channel, async message, safe Markdown, shares and 
     await expect(page.getByRole('button', { name: batchTitle, exact: true })).toHaveCount(0);
   await expect(page.getByText('已删除 2 条消息', { exact: true })).toBeVisible();
 
-  await page.getByRole('link', { name: 'Webhook', exact: true }).click();
+  await page.getByRole('link', { name: '回调', exact: true }).click();
   await page.getByRole('button', { name: '创建 Webhook', exact: true }).click();
   await expect(page.getByText('左边是给取出的内容起的变量名')).toBeVisible();
   await page.getByRole('button', { name: '查看提取规则示例' }).click();
@@ -201,7 +201,7 @@ test('browser console: login, channel, async message, safe Markdown, shares and 
   await expect(page.getByLabel('规则 1 赋值 1 新值')).toHaveValue('收到：{{event}}');
   await page.getByRole('dialog').getByRole('button', { name: '关闭' }).click();
   await page.screenshot({ path: 'test-results/webhooks-desktop.png', fullPage: true });
-  await page.getByRole('link', { name: '使用指南' }).click();
+  await page.getByRole('link', { name: '指南', exact: true }).click();
   await page.getByLabel('选择 Webhook').selectOption(path.split('/').pop()!);
   await expect(page.locator('.guide-hook-url')).toHaveText(path);
   await expect(page.locator('.guide-hook-code')).toContainText(
@@ -226,24 +226,21 @@ test('mobile navigation and layout remain usable', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto('/');
   await fillAdminLogin(page);
-  await expect(page.getByRole('heading', { name: '消息中心' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: '消息', exact: true })).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(
     true,
   );
   await page.screenshot({ path: 'test-results/messages-mobile.png', fullPage: true });
-  await page.getByRole('button', { name: '展开导航' }).click();
-  await page.getByRole('link', { name: '使用指南' }).click();
-  await expect(page.getByRole('heading', { name: '使用指南' })).toBeVisible();
+  await page.getByRole('link', { name: '指南', exact: true }).click();
+  await expect(page.getByRole('heading', { name: '指南', exact: true })).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(
     true,
   );
   await page.screenshot({ path: 'test-results/guide-mobile.png', fullPage: true });
-  await page.getByRole('button', { name: '展开导航' }).click();
-  await page.getByRole('link', { name: '推送渠道', exact: true }).click();
+  await page.getByRole('link', { name: '渠道', exact: true }).click();
   await expect(page.getByRole('button', { name: '添加渠道', exact: true })).toBeVisible();
   await page.screenshot({ path: 'test-results/channels-mobile.png', fullPage: true });
-  await page.getByRole('button', { name: '展开导航' }).click();
-  await page.getByRole('link', { name: 'Webhook', exact: true }).click();
+  await page.getByRole('link', { name: '回调', exact: true }).click();
   await page.getByRole('button', { name: '创建 Webhook', exact: true }).click();
   await page.getByRole('button', { name: '查看提取规则示例' }).click();
   await expect(page.getByText('假设向 Webhook 地址 POST 这段 JSON：')).toBeVisible();
@@ -254,7 +251,6 @@ test('mobile navigation and layout remain usable', async ({ page }) => {
   );
   await page.screenshot({ path: 'test-results/webhook-editor-help-mobile.png', fullPage: true });
   await page.getByRole('dialog').getByRole('button', { name: '关闭' }).click();
-  await page.getByRole('button', { name: '展开导航' }).click();
   await page.getByRole('button', { name: '退出登录' }).click();
 });
 
@@ -264,7 +260,7 @@ test('synchronous failure opens the saved message and exposes failed-only retry'
 }) => {
   await page.goto('/');
   await fillAdminLogin(page);
-  await expect(page.getByRole('heading', { name: '消息中心' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: '消息', exact: true })).toBeVisible();
   const id = 'fixture-sync-failed';
   await page.route('**/api/send', (route) =>
     route.fulfill({
@@ -313,7 +309,7 @@ test('WeChat test account configuration can be created, edited and deleted witho
 }) => {
   await page.goto('/');
   await fillAdminLogin(page);
-  await page.getByRole('link', { name: '推送渠道', exact: true }).click();
+  await page.getByRole('link', { name: '渠道', exact: true }).click();
   await page.getByRole('button', { name: '添加渠道', exact: true }).click();
   const name = `微信测试号 ${Date.now()}`;
   await page.getByLabel('渠道名称').fill(name);
@@ -376,15 +372,15 @@ test('administrator creates a user with a private workspace, resets password and
     await member.getByLabel('用户名', { exact: true }).fill(username);
     await member.getByLabel('密码', { exact: true }).fill(password);
     await member.getByRole('button', { name: '登录', exact: true }).click();
-    await expect(member.getByRole('heading', { name: '消息中心' })).toBeVisible();
+    await expect(member.getByRole('heading', { name: '消息', exact: true })).toBeVisible();
     await expect(member.getByRole('link', { name: '用户管理', exact: true })).toHaveCount(0);
     await expect(member.getByRole('tab', { name: '用户管理', exact: true })).toHaveCount(0);
     await expect(member.getByRole('heading', { name: '还没有消息', exact: true })).toBeVisible();
-    await member.getByRole('link', { name: '使用指南' }).click();
+    await member.getByRole('link', { name: '指南', exact: true }).click();
     await expect(member.locator('.guide-url').first()).toHaveText(
       `http://localhost:8787/push/${username}`,
     );
-    await member.getByRole('link', { name: '推送渠道', exact: true }).click();
+    await member.getByRole('link', { name: '渠道', exact: true }).click();
     await member.getByRole('button', { name: '添加渠道', exact: true }).click();
     await member.getByLabel('渠道名称').fill('我的私人渠道');
     await member.getByRole('combobox', { name: '渠道类型' }).selectOption('none');
@@ -441,7 +437,7 @@ test('all remaining channel editors preserve credentials without sending notific
 }) => {
   await page.goto('/');
   await fillAdminLogin(page);
-  await page.getByRole('link', { name: '推送渠道', exact: true }).click();
+  await page.getByRole('link', { name: '渠道', exact: true }).click();
   const cases = [
     {
       type: 'email',
@@ -511,7 +507,7 @@ test('Webhook authorization is off by default and can be enabled or removed in t
 }) => {
   await page.goto('/');
   await fillAdminLogin(page);
-  await page.getByRole('link', { name: 'Webhook', exact: true }).click();
+  await page.getByRole('link', { name: '回调', exact: true }).click();
   await page.getByRole('button', { name: '创建 Webhook', exact: true }).click();
   const name = `optional-auth-${Date.now()}`;
   await page.getByRole('dialog').getByLabel('名称', { exact: true }).fill(name);
@@ -574,7 +570,7 @@ test('owner manages optional push authentication entirely in settings', async ({
   await expect(page.getByRole('textbox', { name: /新推送 Token/ })).toHaveValue(
     'browser-configured-token',
   );
-  await page.getByRole('link', { name: '使用指南' }).click();
+  await page.getByRole('link', { name: '指南', exact: true }).click();
   await expect(page.locator('.guide-code').first()).toContainText(
     'Authorization: Bearer <PUSH_TOKEN>',
   );
@@ -626,8 +622,7 @@ for (const width of [390, 1440])
     await page.setViewportSize({ width, height: 900 });
     await page.goto('/');
     await fillAdminLogin(page);
-    if (width === 390) await page.getByRole('button', { name: '展开导航' }).click();
-    await page.getByRole('navigation').getByRole('link', { name: 'Webhook', exact: true }).click();
+    await page.getByRole('navigation').getByRole('link', { name: '回调', exact: true }).click();
     const before = await (await page.request.get('/api/message')).json();
     await page.getByRole('button', { name: '创建 Webhook', exact: true }).click();
     const editor = page.getByRole('dialog', { name: '创建 Webhook' });
@@ -694,8 +689,7 @@ for (const width of [390, 1440])
       construct,
     );
     await page.getByRole('dialog').getByRole('button', { name: '关闭', exact: true }).click();
-    if (width === 390) await page.getByRole('button', { name: '展开导航' }).click();
-    await page.getByRole('navigation').getByRole('link', { name: '使用指南', exact: true }).click();
+    await page.getByRole('navigation').getByRole('link', { name: '指南', exact: true }).click();
     await page.getByLabel('选择 Webhook').selectOption(url.split('/').pop()!);
     await expect(page.locator('.guide-hook-code')).toContainText('"items": [');
     await expect(page.locator('.guide-hook-code')).toContainText('"status": "示例status"');

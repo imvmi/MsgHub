@@ -107,9 +107,10 @@ async function tapTarget(locator: Locator) {
 }
 
 async function navigate(page: Page, name: string) {
-  await page.getByRole('button', { name: '展开导航', exact: true }).click();
-  await page.getByRole('navigation').getByRole('link', { name, exact: true }).click();
-  await expect(page.getByRole('navigation')).toBeHidden();
+  const link = page.getByRole('navigation').getByRole('link', { name, exact: true });
+  await expect(link).toBeInViewport();
+  await link.click();
+  await expect(link).toHaveAttribute('aria-current', 'page');
 }
 
 test.describe('mobile workspace', () => {
@@ -119,17 +120,24 @@ test.describe('mobile workspace', () => {
       await page.setViewportSize({ width, height: 844 });
       await fixture(page);
       await page.goto('/');
-      await expect(page.getByRole('heading', { name: '消息中心' })).toBeVisible();
-      await expect(page.getByRole('navigation')).toBeHidden();
-      expect((await page.locator('.sidebar').boundingBox())!.height).toBeLessThan(90);
-      await page.getByRole('button', { name: '展开导航', exact: true }).click();
-      for (const link of await page.getByRole('navigation').getByRole('link').all())
+      await expect(page.getByRole('heading', { name: '消息', exact: true })).toBeVisible();
+      expect((await page.locator('.sidebar-header').boundingBox())!.height).toBeLessThan(90);
+      const tabs = page.getByRole('navigation');
+      await expect(tabs).toBeInViewport();
+      const bar = (await tabs.boundingBox())!;
+      // Phones dock the bar to the bottom edge; tablets float it slightly above.
+      expect(bar.y + bar.height).toBeGreaterThan(820);
+      expect(bar.y + bar.height).toBeLessThanOrEqual(844);
+      for (const link of await tabs.getByRole('link').all()) {
         await tapTarget(link);
-      await expect(
-        page.getByRole('navigation').getByRole('link', { name: '消息中心' }),
-      ).toHaveAttribute('aria-current', 'page');
+        expect((await link.boundingBox())!.y).toBeGreaterThanOrEqual(bar.y);
+      }
+      await expect(tabs.getByRole('link', { name: '消息', exact: true })).toHaveAttribute(
+        'aria-current',
+        'page',
+      );
+      await tapTarget(page.getByRole('button', { name: '退出登录', exact: true }));
       if (width === 390) await page.screenshot({ path: 'test-results/mobile-navigation-390.png' });
-      await page.getByRole('button', { name: '收起导航', exact: true }).click();
       await fits(page, page.locator('.table-wrap'));
       await page.getByLabel('全选当前页可删除消息').check();
       await expect(page.getByLabel(`选择消息 ${longName}`, { exact: true })).toBeChecked();
@@ -171,7 +179,7 @@ test.describe('mobile workspace', () => {
       await expect(detail).toBeVisible();
       await detail.getByRole('button', { name: '关闭', exact: true }).first().click();
 
-      await navigate(page, 'Webhook');
+      await navigate(page, '回调');
       await expect(page.locator('.webhooks-table')).toBeVisible();
       await fits(page, page.locator('.table-wrap'));
       const row = page.getByRole('row').filter({ hasText: longName });
@@ -211,11 +219,11 @@ test.describe('mobile workspace', () => {
       await fits(page, page.getByRole('dialog'));
       await page.getByRole('dialog').getByRole('button', { name: '关闭', exact: true }).click();
 
-      for (const name of ['推送渠道', '使用指南', '设置']) {
+      for (const name of ['渠道', '指南', '设置']) {
         await navigate(page, name);
-        if (name === '推送渠道')
+        if (name === '渠道')
           await expect(page.getByRole('heading', { name: longName, exact: true })).toBeVisible();
-        if (name === '使用指南')
+        if (name === '指南')
           await expect(page.locator('.guide-hook-url')).toContainText('mobile-webhook');
         if (name === '设置')
           await expect(page.getByLabel('推送地址')).toHaveValue(
@@ -230,36 +238,35 @@ test.describe('mobile workspace', () => {
     });
   }
 
-  test('navigation stays reachable, restores focus and follows viewport and history changes', async ({
+  test('bottom tab bar stays reachable and follows viewport and history changes', async ({
     page,
   }) => {
     await page.setViewportSize({ width: 390, height: 844 });
     await fixture(page);
     await page.goto('/');
-    await expect(page.getByRole('heading', { name: '消息中心' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: '消息', exact: true })).toBeVisible();
     await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
-    await expect(page.getByRole('button', { name: '展开导航' })).toBeInViewport();
-    await navigate(page, '使用指南');
-    await expect(page.getByRole('heading', { name: '使用指南' })).toBeInViewport();
-    await expect(page.getByRole('button', { name: '展开导航' })).toBeFocused();
-    await page.getByRole('button', { name: '展开导航' }).click();
-    await page.getByRole('link', { name: '设置', exact: true }).focus();
-    await page.keyboard.press('Escape');
-    await expect(page.getByRole('navigation')).toBeHidden();
-    await expect(page.getByRole('button', { name: '展开导航' })).toBeFocused();
-    await page.getByRole('button', { name: '展开导航' }).click();
+    await expect(page.getByRole('navigation')).toBeInViewport();
+    // The last row of content must not hide behind the tab bar.
+    const bar = (await page.getByRole('navigation').boundingBox())!;
+    const last = (await page.locator('.pagination').boundingBox())!;
+    expect(last.y + last.height).toBeLessThanOrEqual(bar.y);
+    await navigate(page, '指南');
+    await expect(page.getByRole('heading', { name: '指南', exact: true })).toBeInViewport();
     await page.goBack();
-    await expect(page.getByRole('heading', { name: '消息中心' })).toBeVisible();
-    await expect(page.getByRole('navigation')).toBeHidden();
+    await expect(page.getByRole('heading', { name: '消息', exact: true })).toBeVisible();
+    await expect(
+      page.getByRole('navigation').getByRole('link', { name: '消息', exact: true }),
+    ).toHaveAttribute('aria-current', 'page');
     await page.setViewportSize({ width: 1440, height: 1000 });
     await expect(page.getByRole('navigation')).toBeVisible();
-    await expect(page.getByRole('button', { name: '展开导航' })).toBeHidden();
+    expect((await page.getByRole('navigation').boundingBox())!.x).toBeLessThan(220);
     await page.getByRole('link', { name: '设置', exact: true }).click();
     await expect(page.getByRole('heading', { name: '设置' })).toBeVisible();
+    await expect(page.getByRole('button', { name: '退出登录' })).toHaveCount(1);
     await fits(page);
     await page.setViewportSize({ width: 844, height: 390 });
-    await expect(page.getByRole('navigation')).toBeHidden();
-    await page.getByRole('button', { name: '展开导航' }).click();
+    await expect(page.getByRole('navigation')).toBeInViewport();
     await expect(page.getByRole('button', { name: '退出登录' })).toBeInViewport();
     await fits(page);
   });

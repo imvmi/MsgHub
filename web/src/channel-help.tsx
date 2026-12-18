@@ -10,7 +10,7 @@ const link = (href: string, text: string) => (
 
 // Per-type configuration notes shown from the "?" next to the channel type.
 const help: Record<string, ReactNode> = {
-  none: <p>只把消息保存到消息中心，不向外部平台发送，适合测试和留档。名称为 none 的渠道已内置。</p>,
+  none: <p>只把消息保存到“消息”页，不向外部平台发送，适合测试和留档。名称为 none 的渠道已内置。</p>,
   bark: (
     <>
       <p>
