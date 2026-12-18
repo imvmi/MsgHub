@@ -1,7 +1,8 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import { AccountSettings } from './account';
-import { api, type Channel, type Settings as Preferences } from './api';
+import { api, type Account, type Channel, type Settings as Preferences } from './api';
 import { ErrorNotice } from './ui';
+import { Users } from './users';
 
 function DefaultChannel({ notify }: { notify: (s: string) => void }) {
   const [value, setValue] = useState('none'),
@@ -62,7 +63,64 @@ function DefaultChannel({ notify }: { notify: (s: string) => void }) {
   );
 }
 
+const tabs = [
+  ['general', '常规'],
+  ['users', '用户管理'],
+] as const;
+
 export function Settings({
+  account,
+  tab,
+  notify,
+  onLogout,
+}: {
+  account: Account;
+  tab: string;
+  notify: (s: string) => void;
+  onLogout: () => void;
+}) {
+  const available = tabs.filter(([id]) => id !== 'users' || account.role !== 'user'),
+    active = available.some(([id]) => id === tab) ? tab : 'general';
+  return (
+    <>
+      <div className="page-heading">
+        <div>
+          <h1>设置</h1>
+        </div>
+      </div>
+      {available.length > 1 && (
+        <div className="tabs" role="tablist" aria-label="设置分类">
+          {available.map(([id, label]) => (
+            <a
+              key={id}
+              role="tab"
+              id={`settings-tab-${id}`}
+              aria-selected={active === id}
+              aria-controls="settings-tabpanel"
+              className={active === id ? 'active' : ''}
+              href={id === 'general' ? '#settings' : `#settings/${id}`}
+            >
+              {label}
+            </a>
+          ))}
+        </div>
+      )}
+      <div
+        id="settings-tabpanel"
+        role={available.length > 1 ? 'tabpanel' : undefined}
+        aria-labelledby={available.length > 1 ? `settings-tab-${active}` : undefined}
+      >
+        {active === 'users' ? (
+          <Users current={account} notify={notify} />
+        ) : (
+          <GeneralSettings notify={notify} onLogout={onLogout} />
+        )}
+      </div>
+    </>
+  );
+}
+
+function GeneralSettings({
   notify,
   onLogout,
 }: {
@@ -97,11 +155,6 @@ export function Settings({
   }
   return (
     <>
-      <div className="page-heading">
-        <div>
-          <h1>设置</h1>
-        </div>
-      </div>
       <AccountSettings notify={notify} onLogout={onLogout} />
       <DefaultChannel notify={notify} />
       <section className="panel settings-panel">

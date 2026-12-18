@@ -356,7 +356,8 @@ test('administrator creates a user with a private workspace, resets password and
     newPassword = 'Reset-Password-456';
   await page.goto('/');
   await fillAdminLogin(page);
-  await page.getByRole('link', { name: '用户管理', exact: true }).click();
+  await page.getByRole('link', { name: '设置', exact: true }).click();
+  await page.getByRole('tab', { name: '用户管理', exact: true }).click();
   await page.getByRole('button', { name: '创建用户', exact: true }).click();
   await page
     .getByRole('dialog')
@@ -377,6 +378,7 @@ test('administrator creates a user with a private workspace, resets password and
     await member.getByRole('button', { name: '登录', exact: true }).click();
     await expect(member.getByRole('heading', { name: '消息中心' })).toBeVisible();
     await expect(member.getByRole('link', { name: '用户管理', exact: true })).toHaveCount(0);
+    await expect(member.getByRole('tab', { name: '用户管理', exact: true })).toHaveCount(0);
     await expect(member.getByRole('heading', { name: '还没有消息', exact: true })).toBeVisible();
     await member.getByRole('link', { name: '使用指南' }).click();
     await expect(member.locator('.guide-url').first()).toHaveText(

@@ -5,7 +5,6 @@ import { ErrorNotice, Icon, Logo, Markdown } from './ui';
 import { Messages } from './messages';
 import { Channels } from './channels';
 import { Webhooks } from './webhooks';
-import { Users } from './users';
 import { Settings } from './settings';
 import { Guide } from './guide';
 import { Navigation } from './navigation';
@@ -210,7 +209,12 @@ function App() {
     return () => window.removeEventListener('session-expired', expire);
   }, [check]);
   useEffect(() => {
-    const onHash = () => setView(location.hash.slice(1) || 'messages');
+    const onHash = () => {
+      // Keep old links to the former standalone user management page working.
+      if (location.hash === '#users') history.replaceState(null, '', '#settings/users');
+      setView(location.hash.slice(1) || 'messages');
+    };
+    onHash();
     window.addEventListener('hashchange', onHash);
     return () => window.removeEventListener('hashchange', onHash);
   }, []);
@@ -227,8 +231,8 @@ function App() {
     ['webhooks', 'hook', 'Webhook'],
     ['guide', 'book', '使用指南'],
     ['settings', 'settings', '设置'],
-    ...(user.role !== 'user' ? [['users', 'users', '用户管理']] : []),
   ];
+  const [page, tab = ''] = view.split('/');
   async function logout() {
     try {
       await api('/session', 'DELETE');
@@ -239,7 +243,7 @@ function App() {
   }
   return (
     <div className="workspace">
-      <Navigation user={user} view={view} items={nav} onLogout={logout} />
+      <Navigation user={user} view={page} items={nav} onLogout={logout} />
       <div className="main-area">
         <main className="content">
           {notice && (
@@ -248,16 +252,14 @@ function App() {
               {notice}
             </div>
           )}
-          {view === 'users' && user.role !== 'user' ? (
-            <Users current={user} notify={setNotice} />
-          ) : view === 'channels' ? (
+          {view === 'channels' ? (
             <Channels notify={setNotice} />
           ) : view === 'webhooks' ? (
             <Webhooks notify={setNotice} />
           ) : view === 'guide' ? (
             <Guide account={user} />
-          ) : view === 'settings' ? (
-            <Settings notify={setNotice} onLogout={() => setUser(null)} />
+          ) : page === 'settings' ? (
+            <Settings account={user} tab={tab} notify={setNotice} onLogout={() => setUser(null)} />
           ) : (
             <Messages notify={setNotice} />
           )}

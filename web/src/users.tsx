@@ -158,15 +158,6 @@ export function Users({ current, notify }: { current: Account; notify: (s: strin
   }
   return (
     <>
-      <div className="page-heading">
-        <div>
-          <h1>用户管理</h1>
-        </div>
-        <button className="primary" onClick={() => setEditing(null)}>
-          <Icon name="plus" />
-          创建用户
-        </button>
-      </div>
       <ErrorNotice error={error} />
       <section className="panel">
         <div className="panel-heading">
@@ -175,6 +166,10 @@ export function Users({ current, notify }: { current: Account; notify: (s: strin
               用户列表 <span className="count">{total}</span>
             </h2>
           </div>
+          <button className="primary small" onClick={() => setEditing(null)}>
+            <Icon name="plus" />
+            创建用户
+          </button>
         </div>
         <div className="toolbar">
           <form
