@@ -500,6 +500,11 @@ button.primary:hover:not(:disabled) {
   font-size: 12px;
   padding: 7px;
 }
+.filters {
+  display: flex;
+  gap: 8px;
+  flex-shrink: 0;
+}
 .toolbar select {
   max-width: 150px;
   font-size: 12px;
