@@ -183,7 +183,7 @@ describe('management operations', () => {
       ).status,
     ).toBe(400);
   });
-  it('searches literal wildcards and filters statuses', async () => {
+  it('searches literal wildcards and filters statuses and channels', async () => {
     await push({ title: '50% finished', description: 'status' });
     await push({ title: '50 percent', description: 'other' });
     const search = await (
@@ -194,6 +194,10 @@ describe('management operations', () => {
     expect((await (await request('/api/message?status=3')).json<{ total: number }>()).total).toBe(
       0,
     );
+    const byChannel = async (name: string) =>
+      (await (await request(`/api/message?channel=${name}`)).json<{ total: number }>()).total;
+    expect(await byChannel('none')).toBe(2);
+    expect(await byChannel('elsewhere')).toBe(0);
   });
   it('requires explicit sharing and revokes or expires public links', async () => {
     const created = await push({ title: 'private title', description: 'private body' });

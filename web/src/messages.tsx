@@ -292,6 +292,7 @@ export function Messages({ notify }: { notify: (s: string) => void }) {
   const [q, setQ] = useState(''),
     [query, setQuery] = useState(''),
     [status, setStatus] = useState(''),
+    [channel, setChannel] = useState(''),
     [page, setPage] = useState(0),
     [error, setError] = useState(''),
     [loading, setLoading] = useState(true),
@@ -305,7 +306,9 @@ export function Messages({ notify }: { notify: (s: string) => void }) {
     const seq = ++sequence.current;
     try {
       const [rows, overview, list] = await Promise.all([
-        api<MessageSummary[]>(`/message?p=${page}&q=${encodeURIComponent(query)}&status=${status}`),
+        api<MessageSummary[]>(
+          `/message?p=${page}&q=${encodeURIComponent(query)}&status=${status}&channel=${encodeURIComponent(channel)}`,
+        ),
         api<{ statuses: { status: number; n: number }[] }>('/overview'),
         api<Channel[]>('/channel'),
       ]);
@@ -328,7 +331,7 @@ export function Messages({ notify }: { notify: (s: string) => void }) {
     } finally {
       if (seq === sequence.current) setLoading(false);
     }
-  }, [page, query, status]);
+  }, [page, query, status, channel]);
   useEffect(() => {
     setSelected([]);
     setLoading(true);
@@ -347,6 +350,11 @@ export function Messages({ notify }: { notify: (s: string) => void }) {
     if (selectAllRef.current)
       selectAllRef.current.indeterminate = selected.length > 0 && !allSelected;
   }, [selected, allSelected]);
+  // Configured channels, plus save-only and any selected channel that has since been removed.
+  const channelOptions = [
+    ...new Set([...channels.map((c) => c.name), 'none', ...(channel ? [channel] : [])]),
+  ];
+  const filtered = Boolean(query || status || channel);
   const pageCount = Math.max(1, Math.ceil(total / 20)),
     firstPage = Math.max(0, Math.min(page - 1, pageCount - 3));
   const pageNumbers = Array.from({ length: Math.min(3, pageCount) }, (_, i) => firstPage + i);
@@ -445,20 +453,37 @@ export function Messages({ notify }: { notify: (s: string) => void }) {
             />
             <button type="submit">搜索</button>
           </form>
-          <select
-            aria-label="筛选消息状态"
-            value={status}
-            onChange={(e) => {
-              setStatus(e.target.value);
-              setPage(0);
-            }}
-          >
-            <option value="">全部状态</option>
-            <option value="1">等待发送</option>
-            <option value="2">发送成功</option>
-            <option value="4">队列处理中</option>
-            <option value="3">发送失败</option>
-          </select>
+          <div className="filters">
+            <select
+              aria-label="筛选推送渠道"
+              value={channel}
+              onChange={(e) => {
+                setChannel(e.target.value);
+                setPage(0);
+              }}
+            >
+              <option value="">全部渠道</option>
+              {channelOptions.map((name) => (
+                <option key={name} value={name}>
+                  {name === 'none' ? '仅保存（未发送）' : name}
+                </option>
+              ))}
+            </select>
+            <select
+              aria-label="筛选消息状态"
+              value={status}
+              onChange={(e) => {
+                setStatus(e.target.value);
+                setPage(0);
+              }}
+            >
+              <option value="">全部状态</option>
+              <option value="1">等待发送</option>
+              <option value="2">发送成功</option>
+              <option value="4">队列处理中</option>
+              <option value="3">发送失败</option>
+            </select>
+          </div>
         </div>
         {loading ? (
           <div className="empty">正在加载消息…</div>
@@ -532,9 +557,9 @@ export function Messages({ notify }: { notify: (s: string) => void }) {
             </table>
           </div>
         ) : (
-          <Empty title={query || status ? '没有匹配的消息' : '还没有消息'}>
-            {query || status
-              ? '试试调整搜索词或状态筛选。'
+          <Empty title={filtered ? '没有匹配的消息' : '还没有消息'}>
+            {filtered
+              ? '试试调整搜索词、渠道或状态筛选。'
               : '点击“发送消息”创建第一条通知，也可以先前往“渠道”页完成配置。'}
           </Empty>
         )}

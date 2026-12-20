@@ -155,21 +155,24 @@
   .toolbar {
     padding: 8px 12px;
     gap: 8px;
-    flex-wrap: nowrap;
+    flex-direction: column;
   }
   .search,
   .toolbar select {
     max-width: none;
   }
   .search {
-    flex: 1 1 auto;
     min-width: 0;
   }
+  .filters {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
   .toolbar select {
-    flex: 0 0 104px;
-    width: 104px;
-    padding-left: 8px;
-    padding-right: 4px;
+    width: 100%;
+    min-width: 0;
+    padding-left: 10px;
+    padding-right: 6px;
   }
   .search button {
     top: 0;
