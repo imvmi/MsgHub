@@ -50,7 +50,7 @@
     margin: 0;
     padding: 6px max(8px, env(safe-area-inset-right)) max(6px, env(safe-area-inset-bottom))
       max(8px, env(safe-area-inset-left));
-    background: rgba(255, 255, 255, 0.94);
+    background: var(--nav-glass);
     backdrop-filter: saturate(180%) blur(16px);
     -webkit-backdrop-filter: saturate(180%) blur(16px);
     border-top: 1px solid var(--line);

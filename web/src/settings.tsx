@@ -2,6 +2,7 @@ import { useEffect, useState, type FormEvent } from 'react';
 import { AccountSettings } from './account';
 import { Guide } from './guide';
 import { api, type Account, type Channel, type Settings as Preferences } from './api';
+import { getThemePreference, setThemePreference, type ThemePreference } from './theme';
 import { ErrorNotice } from './ui';
 import { Users } from './users';
 
@@ -59,6 +60,35 @@ function DefaultChannel({ notify }: { notify: (s: string) => void }) {
         <button className="primary" disabled={busy}>
           {busy ? '正在保存…' : '保存默认渠道'}
         </button>
+      </form>
+    </section>
+  );
+}
+
+function Appearance() {
+  const [theme, setTheme] = useState<ThemePreference>(getThemePreference);
+  function change(value: ThemePreference) {
+    setTheme(value);
+    setThemePreference(value);
+  }
+  return (
+    <section className="panel settings-panel">
+      <div className="panel-heading">
+        <div>
+          <h2>外观</h2>
+          <p>选择日间或夜间模式，修改后立即生效。</p>
+        </div>
+      </div>
+      <form onSubmit={(e) => e.preventDefault()}>
+        <label>
+          主题
+          <select value={theme} onChange={(e) => change(e.target.value as ThemePreference)}>
+            <option value="system">跟随系统</option>
+            <option value="light">日间模式</option>
+            <option value="dark">夜间模式</option>
+          </select>
+          <small>跟随系统时会随设备的深色模式设置自动切换。此设置仅保存在当前浏览器。</small>
+        </label>
       </form>
     </section>
   );
@@ -160,6 +190,7 @@ function GeneralSettings({
   return (
     <>
       <AccountSettings notify={notify} onLogout={onLogout} />
+      <Appearance />
       <DefaultChannel notify={notify} />
       <section className="panel settings-panel">
         <div className="panel-heading">

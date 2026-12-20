@@ -23,8 +23,8 @@
   line-height: 1.7;
 }
 .webhook-rule-hint code {
-  color: #3446c0;
-  background: #f2f2f4;
+  color: var(--accent-hover);
+  background: var(--fill);
   padding: 1px 3px;
   border-radius: 3px;
 }
@@ -38,15 +38,15 @@
 }
 .condition-empty {
   padding: 20px;
-  border: 1px dashed #dbdce0;
+  border: 1px dashed var(--line-strong);
   border-radius: 9px;
-  background: #fbfbfb;
+  background: var(--paper-soft);
   text-align: center;
 }
 .condition-empty strong {
   display: block;
   font-size: 12px;
-  color: #5c5f6c;
+  color: var(--ink-soft);
 }
 .condition-empty p {
   margin-top: 4px;
@@ -55,9 +55,9 @@
 }
 .condition-rule-card {
   padding: 16px;
-  border: 1px solid #dfe0e3;
+  border: 1px solid var(--line-strong);
   border-radius: 10px;
-  background: #fbfbfc;
+  background: var(--paper-soft);
 }
 .condition-rule-card > header {
   display: flex;
@@ -102,7 +102,7 @@
   width: 23px;
   height: 23px;
   border-radius: 7px;
-  background: #ededf0;
+  background: var(--fill);
   color: var(--green);
   font-size: 12px;
   font-weight: 700;
@@ -126,9 +126,9 @@
   gap: 9px;
   align-items: start;
   padding: 11px;
-  border: 1px solid #e6e7ec;
+  border: 1px solid var(--line);
   border-radius: 8px;
-  background: #fff;
+  background: var(--paper);
 }
 .condition-row label,
 .assignment-row label {
@@ -137,7 +137,7 @@
 }
 .condition-row label > span,
 .assignment-row label > span {
-  color: #7e8292;
+  color: var(--muted);
   font-size: 12px;
   font-weight: 500;
 }
@@ -161,7 +161,7 @@
 }
 .condition-no-value {
   padding-top: 23px;
-  color: #989ba8;
+  color: var(--faint);
   font-size: 12px;
 }
 .condition-case {
@@ -186,12 +186,12 @@
   padding: 0;
   border: 0;
   border-radius: 7px;
-  background: #f7f7f8;
-  color: #989ba8;
+  background: var(--bg);
+  color: var(--faint);
   font-size: 18px;
 }
 .condition-remove:hover:not(:disabled) {
-  background: #fff0ed;
+  background: var(--danger-soft);
   color: var(--red);
 }
 .condition-add {
@@ -263,7 +263,7 @@
   padding: 18px;
   border: 1px solid var(--line);
   border-radius: 9px;
-  background: #f8f8f9;
+  background: var(--paper-soft);
   overflow-wrap: anywhere;
 }
 .webhook-preview-result h3 {
