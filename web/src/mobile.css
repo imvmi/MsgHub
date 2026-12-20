@@ -1,7 +1,7 @@
 /* Shared mobile layout; imported after the page styles. */
 @media (max-width: 1024px) {
   html {
-    scroll-padding-top: 84px;
+    scroll-padding-top: 64px;
     scroll-padding-bottom: 88px;
   }
   .workspace {
@@ -12,7 +12,7 @@
     position: sticky;
     top: 0;
     width: 100%;
-    padding: max(10px, env(safe-area-inset-top)) 16px 10px;
+    padding: max(4px, env(safe-area-inset-top)) 16px 4px;
     padding-left: max(16px, env(safe-area-inset-left));
     padding-right: max(12px, env(safe-area-inset-right));
     border-right: 0;
@@ -23,7 +23,13 @@
   }
   .sidebar .brand {
     min-height: 44px;
-    font-size: 18px;
+    gap: 9px;
+    font-size: 16px;
+  }
+  .sidebar .brand > span,
+  .sidebar .brand > span svg {
+    width: 26px;
+    height: 26px;
   }
   .header-logout {
     display: inline-flex;
@@ -33,8 +39,8 @@
     height: 44px;
   }
   .header-logout svg {
-    width: 20px;
-    height: 20px;
+    width: 18px;
+    height: 18px;
   }
   /* Bottom tab bar, like a native app. */
   .sidebar nav {
@@ -55,6 +61,10 @@
     -webkit-backdrop-filter: saturate(180%) blur(16px);
     border-top: 1px solid var(--line);
     overflow: visible;
+    transition: transform 0.25s ease;
+  }
+  .sidebar nav.nav-hidden {
+    transform: translateY(calc(100% + 24px));
   }
   .sidebar nav a {
     flex-direction: column;
@@ -669,6 +679,9 @@
     border-radius: 16px;
     box-shadow: 0 8px 24px rgba(20, 20, 40, 0.08);
   }
+  .sidebar nav.nav-hidden {
+    transform: translate(-50%, calc(100% + 24px + env(safe-area-inset-bottom)));
+  }
   .stats {
     grid-template-columns: repeat(4, minmax(0, 1fr));
   }
@@ -687,6 +700,12 @@
   }
   .guide-example-controls {
     grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 1024px) and (prefers-reduced-motion: reduce) {
+  .sidebar nav {
+    transition: none;
   }
 }
 
