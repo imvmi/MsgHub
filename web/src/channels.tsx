@@ -2,7 +2,14 @@ import { useEffect, useState, type FormEvent } from 'react';
 import { api, labels, type Channel } from './api';
 import { Empty, ErrorNotice, Icon, Modal } from './ui';
 import { ChannelHelp } from './channel-help';
-import { CustomHttpFields, defaultTemplates, newHeader, type HeaderRow } from './custom-http';
+import {
+  CustomHttpFields,
+  defaultTemplates,
+  formObject,
+  formRows as rowsFromTemplate,
+  newHeader,
+  type HeaderRow,
+} from './custom-http';
 import type { CustomBodyType } from '../../shared/api';
 
 function Editor({
@@ -31,6 +38,7 @@ function Editor({
     [method, setMethod] = useState('POST'),
     [bodyType, setBodyType] = useState<CustomBodyType>('json'),
     [headers, setHeaders] = useState<HeaderRow[]>([]),
+    [formFields, setFormFields] = useState<HeaderRow[]>([]),
     [old, setOld] = useState<Channel>(),
     [busy, setBusy] = useState(false),
     [error, setError] = useState('');
@@ -50,6 +58,7 @@ function Editor({
           const cfg = r.data.config ?? {};
           const format = (cfg.body_type as CustomBodyType | undefined) ?? 'json';
           setMethod(String(cfg.method || 'POST'));
+          if (format === 'form') setFormFields(rowsFromTemplate(cfg.template));
           setBodyType(format);
           setHeaders(
             ((cfg.headers as { name: string; value: string }[] | undefined) ?? []).map((h) => ({
@@ -89,7 +98,13 @@ function Editor({
         config.headers = headers
           .filter((h) => h.name.trim() || h.value.trim())
           .map(({ name, value }) => ({ name: name.trim(), value }));
-        if (method !== 'GET') config.template = bodyType === 'text' ? json : JSON.parse(json);
+        if (method !== 'GET')
+          config.template =
+            bodyType === 'text'
+              ? json
+              : bodyType === 'form'
+                ? formObject(formFields)
+                : JSON.parse(json);
       }
       if (type === 'group') config = { members: JSON.parse(json) };
       const body = {
@@ -119,6 +134,7 @@ function Editor({
     setMethod('POST');
     setBodyType('json');
     setHeaders([]);
+    setFormFields([]);
     setJson(
       value === 'group'
         ? '[\n  {"channel": "none", "to": ""}\n]'
@@ -430,6 +446,8 @@ function Editor({
             setTemplate={setJson}
             headers={headers}
             setHeaders={setHeaders}
+            formFields={formFields}
+            setFormFields={setFormFields}
           />
         )}
         {type === 'group' && (

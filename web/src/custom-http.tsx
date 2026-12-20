@@ -1,4 +1,4 @@
-import { useRef } from 'react';
+import { useRef, type ReactNode } from 'react';
 import {
   customBodyTypes,
   customMethods,
@@ -48,19 +48,38 @@ export const newHeader = (name = '', value = ''): HeaderRow => ({
   value,
 });
 
-/** Whether `text` already fits `format`, so switching formats need not replace it. */
-function fits(text: string, format: CustomBodyType) {
-  if (format === 'text') return false;
+const defaultFormRows = () => [
+  newHeader('title', '{{title}}'),
+  newHeader('content', '{{content}}'),
+];
+
+/** Form fields as editable rows; anything that is not a flat object gives no rows. */
+export function formRows(template: unknown): HeaderRow[] {
+  if (!template || typeof template !== 'object' || Array.isArray(template)) return [];
+  return Object.entries(template)
+    .filter(([, value]) => ['string', 'number', 'boolean'].includes(typeof value))
+    .map(([name, value]) => newHeader(name, String(value)));
+}
+
+/** The stored form template. Throws an Error with a message for the user. */
+export function formObject(rows: HeaderRow[]): Record<string, string> {
+  const result: Record<string, string> = {};
+  for (const row of rows) {
+    const name = row.name.trim();
+    if (!name && !row.value) continue;
+    if (!name) throw new Error('表单字段名称不能为空');
+    if (Object.hasOwn(result, name)) throw new Error(`表单字段 ${name} 重复`);
+    result[name] = row.value;
+  }
+  if (!Object.keys(result).length) throw new Error('请至少填写一个表单字段');
+  return result;
+}
+
+function parseJson(text: string): unknown {
   try {
-    const value: unknown = JSON.parse(text);
-    if (!value || typeof value !== 'object') return false;
-    if (format === 'json') return true;
-    return (
-      !Array.isArray(value) &&
-      Object.values(value).every((item) => ['string', 'number', 'boolean'].includes(typeof item))
-    );
+    return JSON.parse(text);
   } catch {
-    return false;
+    return undefined;
   }
 }
 
@@ -93,6 +112,103 @@ function Segmented<T extends string>({
   );
 }
 
+/** A field that `{{variable}}` chips insert into: the one that last had focus. */
+interface Target {
+  el: HTMLInputElement | HTMLTextAreaElement;
+  set: (value: string) => void;
+}
+
+function KeyValueRows({
+  rows,
+  setRows,
+  kind,
+  max,
+  onFocusValue,
+  actions,
+}: {
+  rows: HeaderRow[];
+  setRows: (rows: HeaderRow[]) => void;
+  kind: 'header' | 'form';
+  max: number;
+  onFocusValue: (target: Target) => void;
+  actions?: ReactNode;
+}) {
+  const header = kind === 'header';
+  const update = (id: string, patch: Partial<HeaderRow>) =>
+    setRows(rows.map((row) => (row.id === id ? { ...row, ...patch } : row)));
+  return (
+    <>
+      {rows.length > 0 && (
+        <div className="header-rows">
+          {rows.map((row) => {
+            const secret = header && isSecretHeader(row.name);
+            const isContentType = header && row.name.trim().toLowerCase() === 'content-type';
+            const label = header ? '请求头' : '字段';
+            return (
+              <div className="header-row" key={row.id}>
+                <input
+                  aria-label={`${label}名称`}
+                  list={header ? 'custom-header-names' : undefined}
+                  value={row.name}
+                  onChange={(e) => update(row.id, { name: e.target.value })}
+                  placeholder={header ? '名称' : '字段名，例如 title'}
+                  spellCheck={false}
+                  autoCapitalize="off"
+                />
+                <input
+                  aria-label={`${row.name || label} 的值`}
+                  list={isContentType ? 'custom-content-types' : undefined}
+                  type={secret ? 'password' : 'text'}
+                  autoComplete={secret ? 'new-password' : 'off'}
+                  value={row.value}
+                  onChange={(e) => update(row.id, { value: e.target.value })}
+                  onFocus={(e) =>
+                    onFocusValue({
+                      el: e.currentTarget,
+                      set: (value) => update(row.id, { value }),
+                    })
+                  }
+                  placeholder={
+                    row.stored
+                      ? '已配置，留空保留'
+                      : secret
+                        ? '凭据，保存后不再显示'
+                        : header
+                          ? '值'
+                          : '值，可用 {{content}} 等变量'
+                  }
+                  spellCheck={false}
+                  autoCapitalize="off"
+                />
+                <button
+                  type="button"
+                  className="icon-button"
+                  aria-label={`删除${label} ${row.name}`}
+                  onClick={() => setRows(rows.filter((item) => item.id !== row.id))}
+                >
+                  <Icon name="close" />
+                </button>
+              </div>
+            );
+          })}
+        </div>
+      )}
+      <div className="header-actions">
+        <button
+          type="button"
+          className="text-button"
+          disabled={rows.length >= max}
+          onClick={() => setRows([...rows, newHeader()])}
+        >
+          <Icon name="plus" />
+          {header ? '添加请求头' : '添加字段'}
+        </button>
+        {actions}
+      </div>
+    </>
+  );
+}
+
 export function CustomHttpFields({
   method,
   setMethod,
@@ -102,6 +218,8 @@ export function CustomHttpFields({
   setTemplate,
   headers,
   setHeaders,
+  formFields,
+  setFormFields,
 }: {
   method: string;
   setMethod: (value: string) => void;
@@ -111,29 +229,59 @@ export function CustomHttpFields({
   setTemplate: (value: string) => void;
   headers: HeaderRow[];
   setHeaders: (rows: HeaderRow[]) => void;
+  formFields: HeaderRow[];
+  setFormFields: (rows: HeaderRow[]) => void;
 }) {
   const area = useRef<HTMLTextAreaElement>(null);
+  const target = useRef<Target | null>(null);
   const hasBody = method !== 'GET';
   const contentTypeHeader = headers.find((h) => h.name.trim().toLowerCase() === 'content-type');
   const changeFormat = (format: CustomBodyType) => {
     if (format === bodyType) return;
-    if (!fits(template, format)) setTemplate(defaultTemplates[format]);
+    target.current = null;
+    if (format === 'form') {
+      // Keep fields the user wrote in JSON; the untouched JSON example becomes the form example.
+      const edited = bodyType === 'json' && template !== defaultTemplates.json;
+      const rows = edited ? formRows(parseJson(template)) : [];
+      setFormFields(rows.length ? rows : defaultFormRows());
+    } else if (format === 'json' && bodyType === 'form') {
+      let fields: Record<string, string> | undefined;
+      try {
+        fields = formObject(formFields);
+      } catch {
+        fields = undefined;
+      }
+      setTemplate(fields ? JSON.stringify(fields, null, 2) : defaultTemplates.json);
+    } else setTemplate(defaultTemplates[format]);
     setBodyType(format);
   };
   const insert = (name: string) => {
-    const el = area.current;
     const token = `{{${name}}}`;
-    if (!el) return setTemplate(template + token);
-    const start = el.selectionStart ?? template.length;
+    let current = target.current?.el.isConnected ? target.current : null;
+    if (!current && bodyType !== 'form' && area.current)
+      current = { el: area.current, set: setTemplate };
+    if (!current) {
+      // No field chosen yet in a form: fill the last empty value, or add a field.
+      const empty = [...formFields].reverse().find((row) => !row.value);
+      if (empty)
+        setFormFields(
+          formFields.map((row) => (row.id === empty.id ? { ...row, value: token } : row)),
+        );
+      else setFormFields([...formFields, newHeader(name, token)]);
+      return;
+    }
+    const { el, set } = current;
+    const start = el.selectionStart ?? el.value.length;
     const end = el.selectionEnd ?? start;
-    setTemplate(template.slice(0, start) + token + template.slice(end));
+    set(el.value.slice(0, start) + token + el.value.slice(end));
     requestAnimationFrame(() => {
       el.focus();
       el.setSelectionRange(start + token.length, start + token.length);
     });
   };
-  const update = (id: string, patch: Partial<HeaderRow>) =>
-    setHeaders(headers.map((h) => (h.id === id ? { ...h, ...patch } : h)));
+  const focusTemplate = () => {
+    if (area.current) target.current = { el: area.current, set: setTemplate };
+  };
   return (
     <div className="custom-http">
       <div className="field">
@@ -162,115 +310,85 @@ export function CustomHttpFields({
               {contentTypeHeader ? '（由下方请求头指定）' : '（可在请求头中改写）'}
             </small>
           </div>
-          <label>
-            {bodyType === 'text'
-              ? '请求体（纯文本）'
-              : bodyType === 'form'
-                ? '表单字段（JSON 对象，每个值为字符串或数字）'
-                : '请求模板（JSON 对象或数组）'}
-            <textarea
-              ref={area}
-              className="code-input"
-              rows={7}
-              required
-              spellCheck={false}
-              value={template}
-              onChange={(e) => setTemplate(e.target.value)}
-            />
-          </label>
+          {bodyType === 'form' ? (
+            <div className="field">
+              <span>表单字段</span>
+              <KeyValueRows
+                rows={formFields}
+                setRows={setFormFields}
+                kind="form"
+                max={50}
+                onFocusValue={(t) => (target.current = t)}
+              />
+            </div>
+          ) : (
+            <label>
+              {bodyType === 'text' ? '请求体（纯文本）' : '请求模板（JSON 对象或数组）'}
+              <textarea
+                ref={area}
+                className="code-input"
+                rows={7}
+                required
+                spellCheck={false}
+                value={template}
+                onFocus={focusTemplate}
+                onChange={(e) => setTemplate(e.target.value)}
+              />
+            </label>
+          )}
         </>
       )}
-      {hasBody && (
-        <div className="placeholder-chips">
-          <small>点击插入变量：</small>
-          {placeholders.map((name) => (
-            <button key={name} type="button" className="chip" onClick={() => insert(name)}>
-              {`{{${name}}}`}
-            </button>
-          ))}
-        </div>
-      )}
+      <div className="placeholder-chips">
+        <small>插入变量（到光标处）：</small>
+        {placeholders.map((name) => (
+          <button
+            key={name}
+            type="button"
+            className="chip"
+            // Keep focus (and the caret) in the field being edited.
+            onMouseDown={(e) => e.preventDefault()}
+            onClick={() => insert(name)}
+          >
+            {`{{${name}}}`}
+          </button>
+        ))}
+      </div>
       <div className="field">
         <span>请求头</span>
-        {headers.length > 0 && (
-          <div className="header-rows">
-            {headers.map((h) => {
-              const secret = isSecretHeader(h.name);
-              const isContentType = h.name.trim().toLowerCase() === 'content-type';
-              return (
-                <div className="header-row" key={h.id}>
-                  <input
-                    aria-label="请求头名称"
-                    list="custom-header-names"
-                    value={h.name}
-                    onChange={(e) => update(h.id, { name: e.target.value })}
-                    placeholder="名称"
-                    spellCheck={false}
-                    autoCapitalize="off"
-                  />
-                  <input
-                    aria-label={`${h.name || '请求头'} 的值`}
-                    list={isContentType ? 'custom-content-types' : undefined}
-                    type={secret ? 'password' : 'text'}
-                    autoComplete={secret ? 'new-password' : 'off'}
-                    value={h.value}
-                    onChange={(e) => update(h.id, { value: e.target.value })}
-                    placeholder={
-                      h.stored ? '已配置，留空保留' : secret ? '凭据，保存后不再显示' : '值'
-                    }
-                    spellCheck={false}
-                    autoCapitalize="off"
-                  />
-                  <button
-                    type="button"
-                    className="icon-button"
-                    aria-label={`删除请求头 ${h.name}`}
-                    onClick={() => setHeaders(headers.filter((row) => row.id !== h.id))}
-                  >
-                    <Icon name="close" />
-                  </button>
-                </div>
-              );
-            })}
-          </div>
-        )}
-        <div className="header-actions">
-          <button
-            type="button"
-            className="text-button"
-            disabled={headers.length >= 20}
-            onClick={() => setHeaders([...headers, newHeader()])}
-          >
-            <Icon name="plus" />
-            添加请求头
-          </button>
-          {!headers.some((h) => h.name.trim().toLowerCase() === 'authorization') && (
-            <button
-              type="button"
-              className="chip"
-              disabled={headers.length >= 20}
-              onClick={() => setHeaders([...headers, newHeader('Authorization', 'Bearer ')])}
-            >
-              + Authorization
-            </button>
-          )}
-          {hasBody && !contentTypeHeader && (
-            <button
-              type="button"
-              className="chip"
-              disabled={headers.length >= 20}
-              onClick={() =>
-                setHeaders([...headers, newHeader('Content-Type', customBodyTypes[bodyType])])
-              }
-            >
-              + Content-Type
-            </button>
-          )}
-        </div>
-        <small>
-          值里也可以用 {'{{title}}'} 等变量。名称含 auth、token、key、secret
-          等的请求头按凭据保存，之后不再显示。
-        </small>
+        <KeyValueRows
+          rows={headers}
+          setRows={setHeaders}
+          kind="header"
+          max={20}
+          onFocusValue={(t) => (target.current = t)}
+          actions={
+            <>
+              {!headers.some((h) => h.name.trim().toLowerCase() === 'authorization') && (
+                <button
+                  type="button"
+                  className="chip"
+                  disabled={headers.length >= 20}
+                  onClick={() => setHeaders([...headers, newHeader('Authorization', 'Bearer ')])}
+                >
+                  + Authorization
+                </button>
+              )}
+              {hasBody && !contentTypeHeader && (
+                <button
+                  type="button"
+                  className="chip"
+                  disabled={headers.length >= 20}
+                  onClick={() =>
+                    setHeaders([...headers, newHeader('Content-Type', customBodyTypes[bodyType])])
+                  }
+                >
+                  + Content-Type
+                </button>
+              )}
+            </>
+          }
+        />
+        <small>名称含 auth、token、key、secret 等的请求头按凭据保存，之后不再显示。</small>
       </div>
       <datalist id="custom-header-names">
         {headerSuggestions.map((name) => (
