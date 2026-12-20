@@ -118,9 +118,89 @@ describe('HTTP channel protocols', () => {
     });
     const tricky = '"},"admin":true,"x":"$title';
     const { body } = await buildRequest(c, { ...payload, content: tricky });
-    expect(body).toEqual({ text: tricky, nested: ['状态', 42] });
-    expectHttp('https://hooks.example.com/notify', 202, 'accepted', { requestBody: body });
+    expect(JSON.parse(String(body))).toEqual({ text: tricky, nested: ['状态', 42] });
+    expectHttp('https://hooks.example.com/notify', 202, 'accepted', {
+      requestText: String(body),
+      requestHeaders: { 'content-type': 'application/json' },
+    });
     await sendChannel(c, { ...payload, content: tricky });
+  });
+
+  it('sends custom HTTP with the chosen method, body format and headers', async () => {
+    const config = validateConfig('custom', {
+      url: 'https://hooks.example.com/notify',
+      method: 'put',
+      body_type: 'form',
+      template: { msg: '{{title}}: {{description}}', level: 2 },
+      headers: [
+        { name: 'Authorization', value: 'Bearer abc' },
+        { name: 'X-Title', value: '{{title}} {{description}}' },
+        { name: '', value: '' },
+      ],
+    });
+    expect(config).toMatchObject({ method: 'PUT', body_type: 'form' });
+    expect(config.headers).toHaveLength(2);
+    const c = channel('custom', config);
+    expectHttp('https://hooks.example.com/notify', 200, '', {
+      method: 'PUT',
+      requestText: 'msg=%E7%8A%B6%E6%80%81%3A+hel%0Alo&level=2',
+      requestHeaders: {
+        'content-type': 'application/x-www-form-urlencoded',
+        authorization: 'Bearer abc',
+        'x-title': '%E7%8A%B6%E6%80%81 hel lo',
+      },
+    });
+    await sendChannel(c, { ...payload, description: 'hel\nlo' });
+
+    const text = channel(
+      'custom',
+      validateConfig('custom', {
+        url: 'https://hooks.example.com/notify',
+        body_type: 'text',
+        template: '{{title}}\n{{description}}',
+        headers: [{ name: 'content-type', value: 'text/markdown' }],
+      }),
+    );
+    expectHttp('https://hooks.example.com/notify', 204, '', {
+      requestText: '状态\nhello',
+      requestHeaders: { 'content-type': 'text/markdown' },
+    });
+    await sendChannel(text, payload);
+
+    const get = channel(
+      'custom',
+      validateConfig('custom', { url: 'https://hooks.example.com/ping', method: 'GET' }),
+    );
+    expectHttp('https://hooks.example.com/ping', 200, '', {
+      method: 'GET',
+      requestHeaders: { 'content-type': null },
+    });
+    await sendChannel(get, payload);
+  });
+
+  it('rejects unsafe or malformed custom HTTP settings', () => {
+    const base = { url: 'https://hooks.example.com/notify', template: { a: 1 } };
+    expect(() => validateConfig('custom', { ...base, method: 'TRACE' })).toThrow('请求方法');
+    expect(() => validateConfig('custom', { ...base, body_type: 'xml' })).toThrow('请求体格式');
+    expect(() =>
+      validateConfig('custom', { ...base, headers: [{ name: 'Host', value: 'x' }] }),
+    ).toThrow('系统设置');
+    expect(() =>
+      validateConfig('custom', { ...base, headers: [{ name: 'bad name', value: 'x' }] }),
+    ).toThrow('名称无效');
+    expect(() =>
+      validateConfig('custom', {
+        ...base,
+        headers: [
+          { name: 'X-A', value: '1' },
+          { name: 'x-a', value: '2' },
+        ],
+      }),
+    ).toThrow('重复');
+    expect(() =>
+      validateConfig('custom', { ...base, body_type: 'form', template: { a: { b: 1 } } }),
+    ).toThrow('表单字段');
+    expect(() => validateConfig('custom', { ...base, body_type: 'text' })).toThrow('字符串');
   });
 
   it('does not follow redirects or expose upstream secrets in error messages', async () => {

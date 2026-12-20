@@ -20,6 +20,10 @@ export interface ChannelConfig {
   other?: string;
   allow_cq?: boolean;
   template?: unknown;
+  /** Custom HTTP only: request method, body encoding and extra headers. */
+  method?: string;
+  body_type?: string;
+  headers?: { name: string; value: string }[];
   members?: { channel: string; to?: string }[];
 }
 export interface ChannelRow {

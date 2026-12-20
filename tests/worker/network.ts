@@ -19,9 +19,12 @@ export function expectHttp(
   status: number,
   body: unknown,
   options: {
-    method?: 'GET' | 'POST';
+    method?: string;
     headers?: Record<string, string>;
     requestBody?: unknown;
+    /** The exact request body text. */
+    requestText?: string;
+    requestHeaders?: Record<string, string | null>;
   } = {},
 ) {
   pending++;
@@ -32,6 +35,9 @@ export function expectHttp(
     expect(request.redirect).toBe('manual');
     if (options.requestBody !== undefined)
       expect(await request.json()).toEqual(options.requestBody);
+    if (options.requestText !== undefined) expect(await request.text()).toBe(options.requestText);
+    for (const [name, value] of Object.entries(options.requestHeaders ?? {}))
+      expect(request.headers.get(name)).toBe(value);
     pending--;
     return new Response(
       status === 204 ? null : typeof body === 'string' ? body : JSON.stringify(body),

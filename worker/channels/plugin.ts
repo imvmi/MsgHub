@@ -21,7 +21,16 @@ export interface ChannelPlugin {
 
 /** A channel that posts one JSON body to a webhook URL. */
 export interface WebhookPlugin extends ChannelPlugin {
-  request(channel: Channel, message: PushPayload): Promise<{ url: URL; body: unknown }>;
+  request(channel: Channel, message: PushPayload): Promise<WebhookRequest>;
+}
+
+export interface WebhookRequest {
+  url: URL;
+  /** `undefined` sends no body. With `raw`, a string sent as-is; otherwise JSON-encoded. */
+  body: unknown;
+  method?: string;
+  headers?: Record<string, string>;
+  raw?: boolean;
 }
 
 export function requireEnv(context: SendContext, label: string): AppEnv {
@@ -39,8 +48,13 @@ export function webhookPlugin(spec: {
     validate: spec.validate,
     request: spec.request,
     async send(channel, message) {
-      const { url, body } = await spec.request(channel, message);
-      const data = await requestJson(url, body, { ignoreBody: !spec.verify });
+      const { url, body, method, headers, raw } = await spec.request(channel, message);
+      const data = await requestJson(url, body, {
+        method,
+        headers,
+        rawBody: raw,
+        ignoreBody: !spec.verify,
+      });
       spec.verify?.(data);
     },
   };

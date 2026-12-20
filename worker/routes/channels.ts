@@ -7,7 +7,7 @@ import { defaultChannel, ownerId } from '../identity';
 import { field, parseInput, record } from '../input';
 import { hashToken } from '../security';
 import { type AppEnv, type ChannelRow } from '../types';
-import type { ChannelSummary, Envelope } from '../../shared/api';
+import { isSecretHeader, type ChannelSummary, type Envelope } from '../../shared/api';
 
 export const channelRoutes = new Hono<{ Bindings: AppEnv }>();
 
@@ -43,6 +43,20 @@ channelRoutes.put('/channel', async (c) => {
       url: incoming.url || old.config.url,
       secret: incoming.secret || old.config.secret,
     };
+    // Credential-like header values are never sent to the console; an empty one keeps the stored value.
+    if (Array.isArray(incoming.headers) && old.config.headers) {
+      const stored = new Map(old.config.headers.map((h) => [h.name.toLowerCase(), h.value]));
+      supplied = {
+        ...record(supplied),
+        headers: incoming.headers.map((item: unknown) => {
+          const header = record(item);
+          const name = typeof header.name === 'string' ? header.name.trim() : '';
+          return header.value === '' && isSecretHeader(name)
+            ? { name, value: stored.get(name.toLowerCase()) ?? '' }
+            : header;
+        }),
+      };
+    }
   }
   const config = validateConfig(type, supplied);
   if (type === 'group') {
