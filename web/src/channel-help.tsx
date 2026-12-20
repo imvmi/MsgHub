@@ -72,10 +72,11 @@ const help: Record<string, ReactNode> = {
   custom: (
     <>
       <p>
-        向你的 HTTPS 地址发送 JSON POST，任意 2xx 视为成功。模板是 JSON 对象或数组，字符串值中的{' '}
-        <code>{'{{title}}'}</code>、<code>{'{{description}}'}</code>、<code>{'{{content}}'}</code>、
-        <code>{'{{url}}'}</code>、<code>{'{{to}}'}</code>（或 <code>$title</code>{' '}
-        等）会被替换；只替换值，不执行代码。
+        向你的 HTTPS 地址发送请求，任意 2xx 视为成功。可选 POST、PUT、PATCH、DELETE 或
+        GET，请求体可以是 JSON、表单（x-www-form-urlencoded）或纯文本，Content-Type
+        默认随格式设置，也可在请求头中改写。模板和请求头值中的 <code>{'{{title}}'}</code>、
+        <code>{'{{description}}'}</code>、<code>{'{{content}}'}</code>、<code>{'{{url}}'}</code>、
+        <code>{'{{to}}'}</code>（或 <code>$title</code> 等）会被替换；只替换值，不执行代码。
       </p>
       <p>
         出于安全考虑，私有 IP、裸 IP、非 443 端口和带用户名密码的 URL 会被拒绝，也不会跟随重定向。

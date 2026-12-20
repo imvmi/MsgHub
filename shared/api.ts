@@ -38,6 +38,22 @@ export const channelLabels: Record<ChannelType, string> = {
   tencent_alarm: '腾讯云告警',
 };
 
+/** Custom HTTP channel: methods, body encodings and their default Content-Type. */
+export const customMethods = ['POST', 'PUT', 'PATCH', 'DELETE', 'GET'] as const;
+export const customBodyTypes = {
+  json: 'application/json',
+  form: 'application/x-www-form-urlencoded',
+  text: 'text/plain; charset=utf-8',
+} as const;
+export type CustomBodyType = keyof typeof customBodyTypes;
+
+/**
+ * Header values that look like credentials. The console never receives them back; an empty value
+ * on save keeps the stored one.
+ */
+export const isSecretHeader = (name: string) =>
+  /auth|token|secret|key|sign|cookie|password|session/i.test(name);
+
 export const conditionOperators = [
   'eq',
   'ne',

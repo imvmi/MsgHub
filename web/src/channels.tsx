@@ -2,6 +2,8 @@ import { useEffect, useState, type FormEvent } from 'react';
 import { api, labels, type Channel } from './api';
 import { Empty, ErrorNotice, Icon, Modal } from './ui';
 import { ChannelHelp } from './channel-help';
+import { CustomHttpFields, defaultTemplates, newHeader, type HeaderRow } from './custom-http';
+import type { CustomBodyType } from '../../shared/api';
 
 function Editor({
   editing,
@@ -26,6 +28,9 @@ function Editor({
     [clearToken, setClearToken] = useState(false),
     [json, setJson] = useState(''),
     [enabled, setEnabled] = useState(true),
+    [method, setMethod] = useState('POST'),
+    [bodyType, setBodyType] = useState<CustomBodyType>('json'),
+    [headers, setHeaders] = useState<HeaderRow[]>([]),
     [old, setOld] = useState<Channel>(),
     [busy, setBusy] = useState(false),
     [error, setError] = useState('');
@@ -42,12 +47,23 @@ function Editor({
           setFrom(String(r.data.config?.from || ''));
           setOther(String(r.data.config?.other || ''));
           setAllowCq(r.data.config?.allow_cq === true);
+          const cfg = r.data.config ?? {};
+          const format = (cfg.body_type as CustomBodyType | undefined) ?? 'json';
+          setMethod(String(cfg.method || 'POST'));
+          setBodyType(format);
+          setHeaders(
+            ((cfg.headers as { name: string; value: string }[] | undefined) ?? []).map((h) => ({
+              ...newHeader(h.name, h.value),
+              stored: h.value === '',
+            })),
+          );
           setJson(
-            JSON.stringify(
-              r.data.type === 'group' ? r.data.config?.members : r.data.config?.template,
-              null,
-              2,
-            ) || '',
+            r.data.type === 'custom' && format === 'text'
+              ? String(cfg.template ?? '')
+              : r.data.type === 'custom' && cfg.template === undefined
+                ? defaultTemplates[format]
+                : JSON.stringify(r.data.type === 'group' ? cfg.members : cfg.template, null, 2) ||
+                  '',
           );
         })
         .catch((e) => setError(e.message));
@@ -67,7 +83,14 @@ function Editor({
         other,
         allow_cq: allowCq,
       };
-      if (type === 'custom') config.template = JSON.parse(json);
+      if (type === 'custom') {
+        config.method = method;
+        config.body_type = bodyType;
+        config.headers = headers
+          .filter((h) => h.name.trim() || h.value.trim())
+          .map(({ name, value }) => ({ name: name.trim(), value }));
+        if (method !== 'GET') config.template = bodyType === 'text' ? json : JSON.parse(json);
+      }
       if (type === 'group') config = { members: JSON.parse(json) };
       const body = {
         type,
@@ -93,6 +116,9 @@ function Editor({
     setAccount('');
     setAppId('');
     setOther(value === 'tencent_alarm' ? 'ap-guangzhou' : value === 'corp_app' ? 'app' : '');
+    setMethod('POST');
+    setBodyType('json');
+    setHeaders([]);
     setJson(
       value === 'group'
         ? '[\n  {"channel": "none", "to": ""}\n]'
@@ -394,9 +420,21 @@ function Editor({
             </div>
           </>
         )}
-        {['group', 'custom'].includes(type) && (
+        {type === 'custom' && (
+          <CustomHttpFields
+            method={method}
+            setMethod={setMethod}
+            bodyType={bodyType}
+            setBodyType={setBodyType}
+            template={json}
+            setTemplate={setJson}
+            headers={headers}
+            setHeaders={setHeaders}
+          />
+        )}
+        {type === 'group' && (
           <label>
-            {type === 'group' ? '群组成员（JSON 数组）' : '请求模板（JSON 对象）'}
+            群组成员（JSON 数组）
             <textarea
               className="code-input"
               rows={7}
@@ -404,11 +442,7 @@ function Editor({
               value={json}
               onChange={(e) => setJson(e.target.value)}
             />
-            <small>
-              {type === 'group'
-                ? '子渠道需先创建；最多 10 个，不可嵌套群组。'
-                : '支持 {{title}}、{{description}}、{{content}}、{{url}}、{{to}}。'}
-            </small>
+            <small>子渠道需先创建；最多 10 个，不可嵌套群组。</small>
           </label>
         )}
         <details>

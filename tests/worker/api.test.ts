@@ -170,6 +170,48 @@ describe('channel configuration', () => {
     expect(list).not.toContain('config_json');
   });
 
+  it('hides credential-like custom headers and keeps them when saved empty', async () => {
+    const url = 'https://hooks.example.com/notify';
+    await saveChannel('hook', 'custom', {
+      url,
+      template: { text: '$content' },
+      headers: [
+        { name: 'Authorization', value: 'Bearer header-secret' },
+        { name: 'Accept', value: 'application/json' },
+      ],
+    });
+    const detail = await (await request('/api/channel?name=hook')).text();
+    expect(detail).not.toContain('header-secret');
+    expect(JSON.parse(detail).data.config.headers).toEqual([
+      { name: 'Authorization', value: '' },
+      { name: 'Accept', value: 'application/json' },
+    ]);
+    const saved = await request(
+      '/api/channel?name=hook',
+      {
+        type: 'custom',
+        preserve_secrets: true,
+        config: {
+          url: '',
+          method: 'PUT',
+          template: { text: '$content' },
+          headers: [{ name: 'authorization', value: '' }],
+        },
+      },
+      env.ADMIN_PASSWORD,
+      'PUT',
+    );
+    expect(saved.status).toBe(200);
+    const row = await env.DB.prepare('SELECT config_json FROM channels WHERE name = ?')
+      .bind('hook')
+      .first<{ config_json: string }>();
+    expect(JSON.parse(row!.config_json)).toMatchObject({
+      url,
+      method: 'PUT',
+      headers: [{ name: 'authorization', value: 'Bearer header-secret' }],
+    });
+  });
+
   it('rejects local/insecure endpoint URLs and unsupported types', async () => {
     for (const url of [
       'http://example.com',

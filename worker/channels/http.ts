@@ -5,6 +5,10 @@ export type Json = Record<string, unknown>;
 
 interface RequestOptions {
   headers?: Record<string, string>;
+  /** Defaults to POST with a body and GET without one. */
+  method?: string;
+  /** Send `body` as-is (it must be a string) instead of JSON-encoding it. */
+  rawBody?: boolean;
   /** Read the body of a 401 reply instead of failing (some providers report expired tokens this way). */
   allowAuthError?: boolean;
   /** Discard the reply body and resolve with `null`. */
@@ -19,15 +23,24 @@ interface RequestOptions {
 export async function requestJson(
   url: string | URL,
   body?: unknown,
-  { headers = {}, allowAuthError = false, ignoreBody = false }: RequestOptions = {},
+  {
+    headers = {},
+    method,
+    rawBody = false,
+    allowAuthError = false,
+    ignoreBody = false,
+  }: RequestOptions = {},
 ): Promise<Json | null> {
+  // Headers set later replace earlier ones whatever their case, so a caller's Content-Type wins.
+  const merged = new Headers(body === undefined ? {} : { 'Content-Type': 'application/json' });
+  for (const [name, value] of Object.entries(headers)) merged.set(name, value);
   try {
     const response = await fetch(url, {
-      method: body === undefined ? 'GET' : 'POST',
+      method: method ?? (body === undefined ? 'GET' : 'POST'),
       redirect: 'manual',
       signal: AbortSignal.timeout(10000),
-      headers: { 'Content-Type': 'application/json', ...headers },
-      ...(body === undefined ? {} : { body: JSON.stringify(body) }),
+      headers: merged,
+      ...(body === undefined ? {} : { body: rawBody ? String(body) : JSON.stringify(body) }),
     });
     if (!response.ok && !(allowAuthError && response.status === 401)) {
       await response.body?.cancel();

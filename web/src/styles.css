@@ -726,6 +726,120 @@ tbody tr:hover {
   height: 15px;
   accent-color: var(--green);
 }
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  font-size: 13px;
+  font-weight: 500;
+  margin-bottom: 16px;
+}
+.field small {
+  color: var(--muted);
+  font-weight: 400;
+  line-height: 1.6;
+}
+.field small code,
+.chip {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 12px;
+}
+.field small code {
+  background: var(--fill);
+  padding: 1px 6px;
+  border-radius: 4px;
+  color: var(--ink-soft);
+}
+.segmented {
+  display: flex;
+  gap: 2px;
+  padding: 3px;
+  background: var(--fill);
+  border-radius: 8px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.segmented button {
+  flex: 1 1 0;
+  min-width: 0;
+  border: 0;
+  border-radius: 6px;
+  background: none;
+  color: var(--muted);
+  padding: 7px 10px;
+  font-size: 13px;
+  font-weight: 500;
+}
+.segmented button:hover:not(.active) {
+  color: var(--ink);
+}
+.segmented button.active {
+  background: var(--paper);
+  color: var(--ink);
+  box-shadow:
+    0 1px 2px rgba(0, 0, 0, 0.08),
+    0 0 0 1px var(--line);
+}
+.placeholder-chips,
+.header-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+.placeholder-chips {
+  margin: -8px 0 18px;
+}
+.placeholder-chips small {
+  color: var(--muted);
+}
+.chip {
+  border: 1px solid var(--line-strong);
+  background: var(--paper);
+  color: var(--ink-soft);
+  border-radius: 999px;
+  padding: 3px 10px;
+}
+.chip:hover:not(:disabled) {
+  border-color: var(--accent-line);
+  background: var(--accent-soft);
+  color: var(--green);
+}
+.header-rows {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.header-row {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 3fr) auto;
+  gap: 8px;
+  align-items: center;
+}
+@media (max-width: 560px) {
+  /* Name and delete on one line, the value full width below, so neither gets cut short. */
+  .header-row {
+    grid-template-columns: minmax(0, 1fr) auto;
+    padding-bottom: 8px;
+    border-bottom: 1px dashed var(--line);
+  }
+  .header-row input:nth-child(2) {
+    grid-column: 1 / -1;
+    grid-row: 2;
+  }
+}
+.header-row input {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 13px;
+}
+.header-actions .text-button {
+  gap: 4px;
+  font-weight: 500;
+}
+.header-actions .text-button svg {
+  width: 16px;
+  height: 16px;
+}
 details {
   margin: 12px 0 20px;
   padding: 12px 0;
