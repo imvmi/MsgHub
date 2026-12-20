@@ -320,4 +320,23 @@ test.describe('mobile workspace', () => {
     await fits(page);
     await page.screenshot({ path: 'test-results/mobile-login-320.png', fullPage: true });
   });
+  test('theme follows the system and can be overridden in settings', async ({ page }) => {
+    await fixture(page);
+    await page.emulateMedia({ colorScheme: 'dark' });
+    await page.goto('/#settings');
+    const root = page.locator('html'),
+      theme = page.getByRole('combobox', { name: /^主题/ });
+    await expect(root).toHaveAttribute('data-theme', 'dark');
+    await expect(theme).toHaveValue('system');
+    await page.emulateMedia({ colorScheme: 'light' });
+    await expect(root).toHaveAttribute('data-theme', 'light');
+    await theme.selectOption('dark');
+    await expect(root).toHaveAttribute('data-theme', 'dark');
+    await page.reload();
+    await expect(root).toHaveAttribute('data-theme', 'dark');
+    await expect(theme).toHaveValue('dark');
+    await theme.selectOption('system');
+    await expect(root).toHaveAttribute('data-theme', 'light');
+    expect(await page.evaluate(() => localStorage.getItem('msghub-theme'))).toBeNull();
+  });
 });

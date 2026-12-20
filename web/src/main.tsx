@@ -9,6 +9,7 @@ import { Settings } from './settings';
 import { Navigation } from './navigation';
 import './styles.css';
 import './mobile.css';
+import { initTheme } from './theme';
 
 function OtpInput({
   value,
@@ -265,6 +266,8 @@ function App() {
     </div>
   );
 }
+initTheme();
+
 createRoot(document.getElementById('root')!).render(
   <StrictMode>{location.pathname.startsWith('/share/') ? <Shared /> : <App />}</StrictMode>,
 );
