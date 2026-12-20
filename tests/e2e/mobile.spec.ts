@@ -284,6 +284,23 @@ test.describe('mobile workspace', () => {
     await fits(page);
   });
 
+  test('bottom tab bar hides while scrolling down and returns on scroll up', async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 600 });
+    await fixture(page);
+    await page.goto('/#settings');
+    await expect(page.getByRole('heading', { name: '设置' })).toBeVisible();
+    const tabs = page.getByRole('navigation');
+    expect((await page.locator('.sidebar-header').boundingBox())!.height).toBeLessThanOrEqual(56);
+    await page.mouse.wheel(0, 300);
+    await expect(tabs).not.toBeInViewport();
+    await page.mouse.wheel(0, -100);
+    await expect(tabs).toBeInViewport();
+    await page.mouse.wheel(0, 200);
+    await expect(tabs).not.toBeInViewport();
+    await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
+    await expect(tabs).toBeInViewport();
+  });
+
   test('shared Markdown handles long titles, code and wide tables on a small phone', async ({
     page,
   }) => {
