@@ -32,6 +32,7 @@ export interface ChannelRow {
   enabled: number;
   config_json: string;
   token_hash: string | null;
+  token?: string | null;
   created_at: number;
   updated_at: number;
 }
@@ -41,6 +42,7 @@ export interface Channel {
   enabled: boolean;
   config: ChannelConfig;
   tokenHash: string | null;
+  token?: string | null;
   fingerprint?: string;
 }
 export interface PushPayload extends Payload {

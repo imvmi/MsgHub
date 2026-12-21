@@ -20,6 +20,7 @@ export function publicChannel(channel: Channel): ChannelDetail {
     secret: secret ?? '',
     has_secret: !!secret,
     has_url: !!url,
+    token: channel.token ?? '',
     has_token: !!channel.tokenHash,
   };
 }
@@ -36,6 +37,7 @@ export async function getChannel(env: AppEnv, name: string): Promise<Channel> {
     type: row.type,
     enabled: !!row.enabled,
     tokenHash: row.token_hash,
+    token: row.token ?? null,
     fingerprint: await hashToken(row.config_json),
     config: JSON.parse(row.config_json) as ChannelConfig,
   };

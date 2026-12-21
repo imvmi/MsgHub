@@ -74,6 +74,11 @@ describe('push API and authentication', () => {
   it('scopes channel tokens to one channel and its status, never management or unrelated messages', async () => {
     const scoped = 'channel-token-0000000000000000000000000000';
     await saveChannel('saved', 'none', {}, scoped);
+    expect(
+      (await (await request('/api/channel?name=saved')).json<{ data: { token: string } }>()).data
+        .token,
+    ).toBe(scoped);
+    expect(await (await request('/api/channel')).text()).not.toContain(scoped);
     const response = await request(
       '/push/admin',
       { channel: 'saved', description: 'private' },
