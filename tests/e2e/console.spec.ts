@@ -338,13 +338,13 @@ test('WeChat test account configuration can be created, edited and deleted witho
   await card.getByRole('button', { name: '编辑', exact: true }).click();
   await expect(page.getByLabel('AppID', { exact: true })).toHaveValue('wx123');
   await expect(page.getByLabel('模板 ID', { exact: true })).toHaveValue('template-id');
-  await expect(page.getByLabel('AppSecret', { exact: true })).toHaveValue('');
+  await expect(page.getByLabel('AppSecret', { exact: true })).toHaveValue('fake-app-secret');
   await page.getByLabel('默认 OpenID', { exact: true }).fill('openid-changed');
   await page.getByRole('button', { name: '保存渠道' }).click();
   await expect(page.getByRole('dialog')).toHaveCount(0);
   const response = await page.request.get(`/api/channel?name=${encodeURIComponent(name)}`);
   expect(await response.json()).toMatchObject({
-    data: { has_secret: true, config: { account_id: 'openid-changed' } },
+    data: { has_secret: true, secret: 'fake-app-secret', config: { account_id: 'openid-changed' } },
   });
   page.once('dialog', (dialog) => dialog.accept());
   await card.getByRole('button', { name: '删除', exact: true }).click();
