@@ -2,7 +2,7 @@ import { ownerId } from '../identity';
 import { ApiError } from '../errors';
 import { hashToken } from '../security';
 import type { AppEnv, Channel, ChannelConfig, ChannelRow } from '../types';
-import { isSecretHeader, type ChannelDetail } from '../../shared/api';
+import type { ChannelDetail } from '../../shared/api';
 
 export function channelName(value: string): string {
   if (!value || Array.from(value).length > 64) throw new ApiError('渠道名称需为 1–64 个字符');
@@ -11,15 +11,13 @@ export function channelName(value: string): string {
 
 export function publicChannel(channel: Channel): ChannelDetail {
   const { secret, url, ...config } = channel.config;
-  if (config.headers)
-    config.headers = config.headers.map((header) =>
-      isSecretHeader(header.name) ? { name: header.name, value: '' } : header,
-    );
   return {
     name: channel.name,
     type: channel.type,
     enabled: channel.enabled,
     config,
+    url: url ?? '',
+    secret: secret ?? '',
     has_secret: !!secret,
     has_url: !!url,
     has_token: !!channel.tokenHash,

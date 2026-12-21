@@ -49,6 +49,8 @@ function Editor({
           setOld(r.data);
           setType(r.data.type);
           setEnabled(!!r.data.enabled);
+          setUrl(r.data.url ?? '');
+          setSecret(r.data.secret ?? '');
           setAccount(String(r.data.config?.account_id || ''));
           setAppId(String(r.data.config?.app_id || ''));
           setTemplateId(String(r.data.config?.template_id || ''));
@@ -236,8 +238,8 @@ function Editor({
           <label>
             {secretLabel}
             <input
-              type="password"
-              autoComplete="new-password"
+              autoComplete="off"
+              spellCheck={false}
               value={secret}
               onChange={(e) => setSecret(e.target.value)}
               placeholder={old?.has_secret ? '已配置，留空保留' : '输入渠道凭据'}

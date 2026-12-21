@@ -50,15 +50,22 @@ describe('remaining upstream channel adapters', () => {
     );
     expect(html).toBe('<p>safe</p><a>link</a><a href="https://example.com" title="safe">good</a>');
   });
-  it('validates all six channel types and preserves/redacts credentials when edited', async () => {
+  it('validates all six channel types and returns and preserves credentials when edited', async () => {
     for (const type of Object.keys(config) as (keyof typeof config)[]) {
       await saveChannel(type, type, config[type]);
       const get = await request(`/api/channel?name=${type}`);
       const data = (
-        await get.json<{ data: { config: Record<string, unknown>; has_secret: boolean } }>()
+        await get.json<{
+          data: {
+            config: Record<string, unknown>;
+            url: string;
+            secret: string;
+            has_secret: boolean;
+          };
+        }>()
       ).data;
       expect(data.has_secret).toBe(true);
-      expect(JSON.stringify(data)).not.toContain(config[type].secret);
+      expect(data.secret).toBe(config[type].secret);
       expect(
         (
           await request(

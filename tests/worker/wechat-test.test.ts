@@ -43,13 +43,16 @@ describe('WeChat test account', () => {
       expect(() => validateConfig('test', { ...config, [field]: '' })).toThrow('微信测试号需要');
     expect(() => validateConfig('test', { ...config, account_id: 'one|two' })).toThrow();
   });
-  it('stores credentials, edits without disclosing secrets, and sends original template fields with recipient override', async () => {
+  it('stores credentials, returns secrets for editing, and sends original template fields with recipient override', async () => {
     await saveChannel(channel.name, 'test', config);
     const path = `/api/channel?name=${encodeURIComponent(channel.name)}`;
     const text = await (await request(path)).text();
-    expect(text).not.toContain(config.secret);
     expect(JSON.parse(text)).toMatchObject({
-      data: { has_secret: true, config: { app_id: 'wx123', template_id: 'template-id' } },
+      data: {
+        has_secret: true,
+        secret: config.secret,
+        config: { app_id: 'wx123', template_id: 'template-id' },
+      },
     });
     await request(
       path,

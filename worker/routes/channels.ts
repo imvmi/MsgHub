@@ -43,7 +43,7 @@ channelRoutes.put('/channel', async (c) => {
       url: incoming.url || old.config.url,
       secret: incoming.secret || old.config.secret,
     };
-    // Credential-like header values are never sent to the console; an empty one keeps the stored value.
+    // An empty credential-like header value keeps the stored value.
     if (Array.isArray(incoming.headers) && old.config.headers) {
       const stored = new Map(old.config.headers.map((h) => [h.name.toLowerCase(), h.value]));
       supplied = {
