@@ -62,6 +62,10 @@ const help: Record<string, ReactNode> = {
     <>
       <p>在飞书 / Lark 群添加自定义机器人并复制 Webhook。开启签名校验时填写签名密钥。</p>
       <p>
+        机器人的「IP 白名单」请保持关闭，本服务的出口 IP
+        不固定；开启「自定义关键词」时，消息标题或内容需包含关键词。
+      </p>
+      <p>
         {link(
           'https://open.feishu.cn/document/client-docs/bot-v3/add-custom-bot',
           '飞书自定义机器人',

@@ -111,6 +111,26 @@ describe('HTTP channel protocols', () => {
     await sendChannel(c, payload);
   });
 
+  it('uses the right Feishu mention syntax and explains rejected messages', async () => {
+    const c = channel('lark', { url: 'https://open.feishu.cn/open-apis/bot/v2/hook/token' });
+    const card = await buildRequest(c, { ...payload, content: '**bold**', to: '@all' });
+    expect(JSON.stringify(card.body)).toContain('<at id=all></at>');
+    const text = await buildRequest(c, { ...payload, render_mode: 'raw', to: 'ou_a' });
+    expect(JSON.stringify(text.body)).toContain('<at user_id=\\"ou_a\\"></at>');
+    expectHttp('https://open.feishu.cn/open-apis/bot/v2/hook/token', 200, {
+      code: 19024,
+      msg: 'Key Words Not Found',
+    });
+    await expect(sendChannel(c, payload)).rejects.toThrow(
+      /错误码 19024（Key Words Not Found）：消息不含自定义关键词/,
+    );
+    expectHttp('https://open.feishu.cn/open-apis/bot/v2/hook/token', 200, {
+      StatusCode: 0,
+      StatusMessage: 'success',
+    });
+    await sendChannel(c, payload);
+  });
+
   it('substitutes custom JSON values safely without string injection or secondary expansion', async () => {
     const c = channel('custom', {
       url: 'https://hooks.example.com/notify',
