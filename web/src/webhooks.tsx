@@ -1,6 +1,6 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import { api, type Channel, type Webhook } from './api';
-import { Empty, ErrorNotice, HelpTip, Icon, Modal } from './ui';
+import { CopyField, Empty, ErrorNotice, HelpTip, Icon, Modal } from './ui';
 import {
   ConditionEditor,
   extractVariableNames,
@@ -471,11 +471,7 @@ export function Webhooks({ notify }: { notify: (s: string) => void }) {
           </div>
           <label>
             调用地址
-            <input
-              readOnly
-              value={location.origin + credential.path}
-              onFocus={(e) => e.target.select()}
-            />
+            <CopyField value={location.origin + credential.path} />
           </label>
           {credential.auth_required && credential.token && (
             <label>

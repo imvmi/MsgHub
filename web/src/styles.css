@@ -241,6 +241,25 @@ button.primary:hover:not(:disabled) {
   background: var(--fill-strong);
   color: var(--ink);
 }
+.copy-field {
+  position: relative;
+  display: block;
+}
+.copy-field input {
+  padding-right: 44px;
+  text-overflow: ellipsis;
+}
+.copy-field-button {
+  position: absolute;
+  top: 50%;
+  right: 4px;
+  transform: translateY(-50%);
+  display: grid;
+  place-items: center;
+}
+.copy-field-button.copied {
+  color: var(--success);
+}
 .danger,
 .red {
   color: var(--red) !important;

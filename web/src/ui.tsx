@@ -34,6 +34,7 @@ export function Icon({ name }: { name: string }) {
     arrow: 'M5 12h14m-5-5 5 5-5 5',
     refresh: 'M20 7v5h-5M4 17v-5h5M5 8a8 8 0 0 1 13-3l2 2M4 17l2 2a8 8 0 0 0 13-3',
     lock: 'M6 10h12v11H6zM8 10V6a4 4 0 0 1 8 0v4',
+    copy: 'M9 9h11v11H9zM5 15H4V4h11v1',
   };
   return (
     <svg
@@ -108,6 +109,38 @@ export function Modal({
       </header>
       {children}
     </dialog>
+  );
+}
+/** Read-only input with an inline copy button on its right edge. */
+export function CopyField({ value }: { value: string }) {
+  const [state, setState] = useState<'' | 'done' | 'error'>('');
+  useEffect(() => {
+    if (!state) return;
+    const timer = setTimeout(() => setState(''), 1800);
+    return () => clearTimeout(timer);
+  }, [state]);
+  async function copy() {
+    try {
+      await navigator.clipboard.writeText(value);
+      setState('done');
+    } catch {
+      setState('error');
+    }
+  }
+  const label = state === 'done' ? '已复制' : state === 'error' ? '复制失败，请手动选择' : '复制';
+  return (
+    <span className="copy-field">
+      <input readOnly value={value} onFocus={(e) => e.target.select()} />
+      <button
+        type="button"
+        className={`icon-button copy-field-button${state === 'done' ? ' copied' : ''}`}
+        aria-label={label}
+        title={label}
+        onClick={() => void copy()}
+      >
+        <Icon name={state === 'done' ? 'check' : 'copy'} />
+      </button>
+    </span>
   );
 }
 export function Markdown({ text, mode = 'markdown' }: { text: string; mode?: string }) {
