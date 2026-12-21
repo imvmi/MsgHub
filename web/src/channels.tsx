@@ -49,6 +49,9 @@ function Editor({
           setOld(r.data);
           setType(r.data.type);
           setEnabled(!!r.data.enabled);
+          setUrl(r.data.url ?? '');
+          setSecret(r.data.secret ?? '');
+          setToken(r.data.token ?? '');
           setAccount(String(r.data.config?.account_id || ''));
           setAppId(String(r.data.config?.app_id || ''));
           setTemplateId(String(r.data.config?.template_id || ''));
@@ -236,8 +239,8 @@ function Editor({
           <label>
             {secretLabel}
             <input
-              type="password"
-              autoComplete="new-password"
+              autoComplete="off"
+              spellCheck={false}
               value={secret}
               onChange={(e) => setSecret(e.target.value)}
               placeholder={old?.has_secret ? '已配置，留空保留' : '输入渠道凭据'}
@@ -468,12 +471,15 @@ function Editor({
           <label>
             专用推送 Token（选填）
             <input
-              type="password"
               minLength={32}
+              autoComplete="off"
+              spellCheck={false}
               value={token}
               onChange={(e) => setToken(e.target.value)}
               placeholder={
-                old?.has_token ? '已有 Token，留空保留' : '至少 32 字符；留空使用个人推送 Token'
+                old?.has_token
+                  ? '已有 Token（旧版本保存，无法显示；重新填写后可见），留空保留'
+                  : '至少 32 字符；留空使用个人推送 Token'
               }
             />
           </label>

@@ -97,12 +97,16 @@ export interface ChannelSummary {
   created_at: number;
   updated_at: number;
 }
-/** GET /api/channel?name= (secrets and URLs are never returned, only whether they are set) */
+/** GET /api/channel?name= (URL, secret and header values are returned so they can be edited; the channel push token too when it was saved in plain text) */
 export interface ChannelDetail {
   name: string;
   type: ChannelType;
   enabled: boolean;
   config: Record<string, unknown>;
+  url: string;
+  secret: string;
+  /** Empty when no token is set, or when it was saved before tokens were kept in plain text. */
+  token: string;
   has_secret: boolean;
   has_url: boolean;
   has_token: boolean;

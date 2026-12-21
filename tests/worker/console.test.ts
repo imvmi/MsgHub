@@ -155,12 +155,14 @@ describe('browser sessions', () => {
 });
 
 describe('management operations', () => {
-  it('keeps secret fields while editing safe fields and never returns stored credentials', async () => {
+  it('keeps secret fields while editing safe fields and returns stored credentials for editing', async () => {
     await saveChannel('phone', 'bark', { url: 'https://api.day.app', secret: 'device-private' });
     const read = await request('/api/channel?name=phone');
     const text = await read.text();
-    expect(text).not.toContain('device-private');
-    expect(text).not.toContain('api.day.app');
+    expect(JSON.parse(text).data).toMatchObject({
+      url: 'https://api.day.app',
+      secret: 'device-private',
+    });
     const result = await request(
       '/api/channel?name=phone',
       { type: 'bark', preserve_secrets: true, config: { url: '', secret: '' }, enabled: false },

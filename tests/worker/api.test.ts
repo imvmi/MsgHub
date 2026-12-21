@@ -74,6 +74,11 @@ describe('push API and authentication', () => {
   it('scopes channel tokens to one channel and its status, never management or unrelated messages', async () => {
     const scoped = 'channel-token-0000000000000000000000000000';
     await saveChannel('saved', 'none', {}, scoped);
+    expect(
+      (await (await request('/api/channel?name=saved')).json<{ data: { token: string } }>()).data
+        .token,
+    ).toBe(scoped);
+    expect(await (await request('/api/channel')).text()).not.toContain(scoped);
     const response = await request(
       '/push/admin',
       { channel: 'saved', description: 'private' },
@@ -158,7 +163,7 @@ describe('push API and authentication', () => {
 });
 
 describe('channel configuration', () => {
-  it('stores plaintext configuration and does not return them in management responses', async () => {
+  it('stores plaintext configuration and keeps it out of the channel list', async () => {
     await saveChannel('phone', 'bark', { secret: 'device-secret' });
     const row = await env.DB.prepare('SELECT config_json FROM channels WHERE name = ?')
       .bind('phone')
@@ -170,7 +175,7 @@ describe('channel configuration', () => {
     expect(list).not.toContain('config_json');
   });
 
-  it('hides credential-like custom headers and keeps them when saved empty', async () => {
+  it('returns credential-like custom headers for editing and keeps them when saved empty', async () => {
     const url = 'https://hooks.example.com/notify';
     await saveChannel('hook', 'custom', {
       url,
@@ -181,9 +186,8 @@ describe('channel configuration', () => {
       ],
     });
     const detail = await (await request('/api/channel?name=hook')).text();
-    expect(detail).not.toContain('header-secret');
     expect(JSON.parse(detail).data.config.headers).toEqual([
-      { name: 'Authorization', value: '' },
+      { name: 'Authorization', value: 'Bearer header-secret' },
       { name: 'Accept', value: 'application/json' },
     ]);
     const saved = await request(

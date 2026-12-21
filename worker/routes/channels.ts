@@ -43,7 +43,7 @@ channelRoutes.put('/channel', async (c) => {
       url: incoming.url || old.config.url,
       secret: incoming.secret || old.config.secret,
     };
-    // Credential-like header values are never sent to the console; an empty one keeps the stored value.
+    // An empty credential-like header value keeps the stored value.
     if (Array.isArray(incoming.headers) && old.config.headers) {
       const stored = new Map(old.config.headers.map((h) => [h.name.toLowerCase(), h.value]));
       supplied = {
@@ -68,15 +68,16 @@ channelRoutes.put('/channel', async (c) => {
     );
   }
   const previous = await c.env.DB.prepare(
-    'SELECT token_hash FROM channels WHERE owner_id=? AND name = ?',
+    'SELECT token_hash,token FROM channels WHERE owner_id=? AND name = ?',
   )
     .bind(ownerId(c.env), name)
-    .first<{ token_hash: string | null }>();
-  let tokenHash = previous?.token_hash ?? null;
+    .first<{ token_hash: string | null; token: string | null }>();
+  let tokenHash = previous?.token_hash ?? null,
+    token = previous?.token ?? null;
   if (body.token !== undefined) {
-    if (body.token === null || body.token === '') tokenHash = null;
+    if (body.token === null || body.token === '') tokenHash = token = null;
     else {
-      const token = field(body, 'token', 512);
+      token = field(body, 'token', 512);
       if (token.length < 32) throw new ApiError('渠道 Token 至少 32 字符');
       tokenHash = await hashToken(token);
     }
@@ -86,9 +87,9 @@ channelRoutes.put('/channel', async (c) => {
   const serialized = JSON.stringify(config);
   const now = nowSeconds();
   await c.env.DB.prepare(
-    `INSERT INTO channels(name,type,enabled,config_json,token_hash,created_at,updated_at,owner_id)
-    VALUES(?,?,?,?,?,?,?,?) ON CONFLICT(owner_id,name) DO UPDATE SET type=excluded.type,enabled=excluded.enabled,
-    config_json=excluded.config_json,token_hash=excluded.token_hash,updated_at=excluded.updated_at`,
+    `INSERT INTO channels(name,type,enabled,config_json,token_hash,token,created_at,updated_at,owner_id)
+    VALUES(?,?,?,?,?,?,?,?,?) ON CONFLICT(owner_id,name) DO UPDATE SET type=excluded.type,enabled=excluded.enabled,
+    config_json=excluded.config_json,token_hash=excluded.token_hash,token=excluded.token,updated_at=excluded.updated_at`,
   )
     .bind(
       name,
@@ -96,6 +97,7 @@ channelRoutes.put('/channel', async (c) => {
       body.enabled === false ? 0 : 1,
       serialized,
       tokenHash,
+      token,
       now,
       now,
       ownerId(c.env),

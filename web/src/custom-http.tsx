@@ -158,8 +158,7 @@ function KeyValueRows({
                 <input
                   aria-label={`${row.name || label} 的值`}
                   list={isContentType ? 'custom-content-types' : undefined}
-                  type={secret ? 'password' : 'text'}
-                  autoComplete={secret ? 'new-password' : 'off'}
+                  autoComplete="off"
                   value={row.value}
                   onChange={(e) => update(row.id, { value: e.target.value })}
                   onFocus={(e) =>
@@ -172,7 +171,7 @@ function KeyValueRows({
                     row.stored
                       ? '已配置，留空保留'
                       : secret
-                        ? '凭据，保存后不再显示'
+                        ? '凭据'
                         : header
                           ? '值'
                           : '值，可用 {{content}} 等变量'
@@ -388,7 +387,7 @@ export function CustomHttpFields({
             </>
           }
         />
-        <small>名称含 auth、token、key、secret 等的请求头按凭据保存，之后不再显示。</small>
+        <small>名称含 auth、token、key、secret 等的请求头按凭据保存，编辑时留空则保留原值。</small>
       </div>
       <datalist id="custom-header-names">
         {headerSuggestions.map((name) => (
